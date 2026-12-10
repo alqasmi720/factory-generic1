@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use App\Services\CompanySettings;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
@@ -47,9 +48,15 @@ class ReportController extends Controller
     public function print(Request $request, ReportData $reports)
     {
         $filters = $this->validatedFilters($request);
+        $company = app(CompanySettings::class)->all();
         $data = [
             'filters' => $filters,
-            'companyName' => config('app.name'),
+            'companyName' => $company['company_name'],
+            'factoryAddress' => $company['address'],
+            'companyAddress' => $company['address'],
+            'factoryPhone' => $company['phone_numbers'],
+            'currencyCode' => $company['currency_code'],
+            'companyLogoUrl' => $company['logo_url'],
             'printedAt' => now(),
         ];
 
@@ -66,6 +73,7 @@ class ReportController extends Controller
 
     public function export(Request $request, ReportData $reports)
     {
+        abort_unless(extension_loaded('zip'), 422, 'Excel export requires the PHP zip extension. Contact the server administrator.');
         $filters = $this->validatedFilters($request);
         $name = match ($filters['report_type']) {
             'customers' => !empty($filters['customer_id']) ? 'customer-statement-' . Str::slug($reports->customerName((int) $filters['customer_id'])) : 'all-customers',

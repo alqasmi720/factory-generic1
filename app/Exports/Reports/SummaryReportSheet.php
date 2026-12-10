@@ -34,7 +34,9 @@ class SummaryReportSheet implements FromArray, WithHeadings, WithTitle, WithEven
             ['Purchases', 'Paid', $this->summary['purchases_paid']],
             ['Purchases', 'Still to pay', $this->summary['purchases_remaining']],
             ['Purchases', 'Old balance (from before this period)', $this->summary['supplier_opening_balances']],
-            ['Overall', 'Total sales and purchases', '=SUM(C5,C9)'],
+            ['Customers', 'Unallocated advance payments', $this->summary['customer_advances']],
+            ['Suppliers', 'Unallocated advance payments', $this->summary['supplier_advances']],
+            ['Overall', 'Total sales and purchases', '=SUM(C5,C10)'],
         ];
         return $rows;
     }
@@ -52,7 +54,7 @@ class SummaryReportSheet implements FromArray, WithHeadings, WithTitle, WithEven
             $sheet->getStyle('A1:C1')->applyFromArray(['font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => 'FFFFFF']], 'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '243B53']]]);
             $sheet->getStyle('A2:C2')->getFont()->setItalic(true);
             $sheet->getStyle('A4:C4')->applyFromArray(['font' => ['bold' => true], 'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'E7ECF2']]]);
-            $sheet->getStyle('A13:C13')->applyFromArray(['font' => ['bold' => true], 'borders' => ['top' => ['borderStyle' => 'thin', 'color' => ['rgb' => '243B53']]]]);
+            $sheet->getStyle('A15:C15')->applyFromArray(['font' => ['bold' => true], 'borders' => ['top' => ['borderStyle' => 'thin', 'color' => ['rgb' => '243B53']]]]);
             $sheet->freezePane('A5');
         }];
     }

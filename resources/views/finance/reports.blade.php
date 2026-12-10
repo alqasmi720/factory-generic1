@@ -80,6 +80,12 @@
                     <tr><td>Paid</td><td>Payments linked to these purchases, including payments made later.</td><td class="text-end" data-count-value="{{ $summary['purchases_paid'] }}" data-count-final="{{ number_format($summary['purchases_paid'], 2) }}">{{ number_format($summary['purchases_paid'], 2) }}</td></tr>
                     <tr class="fw-bold"><td>Still to pay</td><td>What remains unpaid on these purchases.</td><td class="text-end" data-count-value="{{ $summary['purchases_remaining'] }}" data-count-final="{{ number_format($summary['purchases_remaining'], 2) }}">{{ number_format($summary['purchases_remaining'], 2) }}</td></tr>
                     <tr><td>Old balance (from before this period)</td><td>What we already owed suppliers before the start date.</td><td class="text-end" data-count-value="{{ $summary['supplier_opening_balances'] }}" data-count-final="{{ number_format($summary['supplier_opening_balances'], 2) }}">{{ number_format($summary['supplier_opening_balances'], 2) }}</td></tr>
+                    @if($summary['customer_advances'] > 0)
+                    <tr><td>Unallocated advance payments</td><td>Customer payments not allocated to an order.</td><td class="text-end">{{ number_format($summary['customer_advances'], 2) }}</td></tr>
+                    @endif
+                    @if($summary['supplier_advances'] > 0)
+                    <tr><td>Unallocated advance payments</td><td>Supplier payments not allocated to a purchase.</td><td class="text-end">{{ number_format($summary['supplier_advances'], 2) }}</td></tr>
+                    @endif
                 </tbody>
             </table>
         </div>

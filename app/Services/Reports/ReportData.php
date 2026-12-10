@@ -7,6 +7,46 @@ use Illuminate\Support\Facades\DB;
 
 class ReportData
 {
+    private function unallocatedCustomerPayments(CarbonImmutable $start, CarbonImmutable $end): string
+    {
+        $payments = DB::table('customer_payments')
+            ->whereNull('voided_at')
+            ->whereBetween('paid_at', [$start, $end])
+            ->get(['id', 'amount']);
+        $sum = '0.00';
+        foreach ($payments as $payment) {
+            $allocated = (string) DB::table('customer_payment_allocations')
+                ->where('customer_payment_id', $payment->id)
+                ->sum('amount');
+            $sum = bcadd($sum, bcsub((string) $payment->amount, $allocated ?: '0.00', 2), 2);
+        }
+        return $sum;
+    }
+
+    private function unallocatedSupplierPayments(CarbonImmutable $start, CarbonImmutable $end): string
+    {
+        $payments = DB::table('supplier_payments')
+            ->whereNull('voided_at')
+            ->whereBetween('paid_at', [$start, $end])
+            ->get(['id', 'amount']);
+        $sum = '0.00';
+        foreach ($payments as $payment) {
+            $allocated = (string) DB::table('supplier_payment_allocations')
+                ->where('supplier_payment_id', $payment->id)
+                ->sum('amount');
+            $sum = bcadd($sum, bcsub((string) $payment->amount, $allocated ?: '0.00', 2), 2);
+        }
+        return $sum;
+    }
+    private function decimalSum($rows, string $column): string
+    {
+        $sum = '0.00';
+        foreach ($rows as $row) {
+            $sum = bcadd($sum, (string) ($row->{$column} ?? '0'), 2);
+        }
+        return $sum;
+    }
+
     public function customerName(int $id): string
     {
         return (string) DB::table('customers')->where('id', $id)->value('name');
@@ -92,16 +132,22 @@ class ReportData
         $end = CarbonImmutable::parse($filters['to'])->endOfDay();
         $orders = DB::table('orders')->whereNotIn('status', ['Cancelled'])->whereBetween('ordered_at', [$start, $end]);
         $purchases = DB::table('purchases')->whereNotIn('status', ['Cancelled', 'Void', 'Voided'])->whereBetween('purchased_at', [$start, $end]);
-        $salesOwed = (float) (clone $orders)->sum('total');
-        $salesReceived = (float) DB::table('customer_payment_allocations as a')->join('customer_payments as p', 'p.id', '=', 'a.customer_payment_id')->join('orders as o', 'o.id', '=', 'a.order_id')->whereNull('p.voided_at')->whereNotIn('o.status', ['Cancelled'])->whereBetween('o.ordered_at', [$start, $end])->sum('a.amount');
-        $purchasesOwed = (float) (clone $purchases)->sum('total');
-        $purchasesPaid = (float) DB::table('supplier_payment_allocations as a')->join('supplier_payments as p', 'p.id', '=', 'a.supplier_payment_id')->join('purchases as pu', 'pu.id', '=', 'a.purchase_id')->whereNull('p.voided_at')->whereNotIn('pu.status', ['Cancelled', 'Void', 'Voided'])->whereBetween('pu.purchased_at', [$start, $end])->sum('a.amount');
+        $salesOwed = (string) (clone $orders)->sum('total');
+        $salesReceived = (string) DB::table('customer_payment_allocations as a')->join('customer_payments as p', 'p.id', '=', 'a.customer_payment_id')->join('orders as o', 'o.id', '=', 'a.order_id')->whereNull('p.voided_at')->whereNotIn('o.status', ['Cancelled'])->whereBetween('o.ordered_at', [$start, $end])->sum('a.amount');
+        $purchasesOwed = (string) (clone $purchases)->sum('total');
+        $purchasesPaid = (string) DB::table('supplier_payment_allocations as a')->join('supplier_payments as p', 'p.id', '=', 'a.supplier_payment_id')->join('purchases as pu', 'pu.id', '=', 'a.purchase_id')->whereNull('p.voided_at')->whereNotIn('pu.status', ['Cancelled', 'Void', 'Voided'])->whereBetween('pu.purchased_at', [$start, $end])->sum('a.amount');
+        $salesOwed = number_format((float) $salesOwed, 2, '.', '');
+        $salesReceived = number_format((float) $salesReceived, 2, '.', '');
+        $purchasesOwed = number_format((float) $purchasesOwed, 2, '.', '');
+        $purchasesPaid = number_format((float) $purchasesPaid, 2, '.', '');
 
         return [
-            'sales_owed' => $salesOwed, 'sales_received' => $salesReceived, 'sales_remaining' => $salesOwed - $salesReceived,
-            'purchases_owed' => $purchasesOwed, 'purchases_paid' => $purchasesPaid, 'purchases_remaining' => $purchasesOwed - $purchasesPaid,
-            'customer_opening_balances' => (float) DB::table('customers')->sum('opening_balance'),
-            'supplier_opening_balances' => (float) DB::table('suppliers')->sum('opening_balance'),
+            'sales_owed' => (float) $salesOwed, 'sales_received' => (float) $salesReceived, 'sales_remaining' => (float) bcsub($salesOwed, $salesReceived, 2),
+            'purchases_owed' => (float) $purchasesOwed, 'purchases_paid' => (float) $purchasesPaid, 'purchases_remaining' => (float) bcsub($purchasesOwed, $purchasesPaid, 2),
+            'customer_opening_balances' => (float) number_format((float) DB::table('customers')->sum('opening_balance'), 2, '.', ''),
+            'supplier_opening_balances' => (float) number_format((float) DB::table('suppliers')->sum('opening_balance'), 2, '.', ''),
+            'customer_advances' => (float) $this->unallocatedCustomerPayments($start, $end),
+            'supplier_advances' => (float) $this->unallocatedSupplierPayments($start, $end),
         ];
     }
 
