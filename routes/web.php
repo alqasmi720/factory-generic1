@@ -19,6 +19,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\InstallmentController;
+use App\Http\Controllers\Settings\FieldDefinitionController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/login','auth.login')->middleware('guest')->name('login');
@@ -72,6 +73,9 @@ Route::middleware('auth')->group(function(){
     Route::post('/payments/{type}/{id}/void',[PaymentController::class,'voidPayment'])->middleware('role:Administrator / Owner,Accounts Staff');
     Route::post('/payments/{type}/{id}/allocations',[PaymentController::class,'allocatePayment'])->middleware('role:Administrator / Owner,Manager,Accounts Staff');
     Route::post('/settings',[SettingsController::class,'saveSetting'])->middleware('role:Administrator / Owner');
+    Route::post('/settings/order-fields', [FieldDefinitionController::class, 'save'])->middleware('role:Administrator / Owner')->name('settings.order-fields.save');
+    Route::post('/settings/order-fields/{id}/toggle', [FieldDefinitionController::class, 'toggle'])->middleware('role:Administrator / Owner')->name('settings.order-fields.toggle');
+    Route::post('/settings/order-fields/{id}/move/{direction}', [FieldDefinitionController::class, 'move'])->middleware('role:Administrator / Owner')->name('settings.order-fields.move');
     Route::post('/installment-plans', [InstallmentController::class, 'savePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.save');
     Route::post('/installment-plans/{id}/toggle', [InstallmentController::class, 'togglePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.toggle');
     Route::get('/installments/preview', [InstallmentController::class, 'preview'])->middleware('role:Administrator / Owner,Manager,Accounts Staff')->name('installments.preview');

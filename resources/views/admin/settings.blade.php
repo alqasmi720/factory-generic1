@@ -6,6 +6,29 @@
 </div>
 
 <div class="row g-4 align-items-start">
+    <div class="col-12" id="order-form-fields">
+        <div class="card p-4">
+            <h2 class="section-title">Order form fields</h2>
+            <p class="section-sub">Add optional order or item fields. Choice options go one per line. Hidden fields keep their saved values.</p>
+            <form method="post" action="{{ route('settings.order-fields.save') }}" class="row g-3 mb-4">@csrf
+                <div class="col-md-2"><label class="form-label">Applies to</label><select name="scope" class="form-select"><option value="order">Order</option><option value="order_item">Each item</option></select></div>
+                <div class="col-md-2"><label class="form-label">Field key</label><input name="key" class="form-control" pattern="[A-Za-z0-9_-]+" required maxlength="80"></div>
+                <div class="col-md-2"><label class="form-label">Label</label><input name="label" class="form-control" required maxlength="120"></div>
+                <div class="col-md-2"><label class="form-label">Second-language label</label><input name="label_alt" class="form-control" maxlength="120"></div>
+                <div class="col-md-2"><label class="form-label">Type</label><select name="type" class="form-select">@foreach(['text','textarea','number','decimal','currency','dropdown','multi-select','radio','checkbox','date','email','phone'] as $type)<option value="{{ $type }}">{{ ucfirst($type) }}</option>@endforeach</select></div>
+                <div class="col-md-2"><label class="form-label">Section</label><input name="section" class="form-control" maxlength="80"></div>
+                <div class="col-md-3"><label class="form-label">Help text</label><input name="help_text" class="form-control" maxlength="1000"></div>
+                <div class="col-md-3"><label class="form-label">Choice options (one per line)</label><textarea name="options" class="form-control" rows="2"></textarea></div>
+                <div class="col-md-2"><label class="form-label">Width</label><select name="column_width" class="form-select"><option>full</option><option>half</option><option>third</option></select></div>
+                <div class="col-md-2"><label class="form-label">Order</label><input name="sort_order" type="number" class="form-control" value="0" min="0"></div>
+                <div class="col-12 d-flex flex-wrap gap-3 align-items-center"><label><input type="checkbox" name="required" value="1"> Required</label>@foreach(['show_on_list'=>'List','show_on_invoice'=>'Invoice','show_in_statements'=>'Statements','show_in_reports'=>'Reports','show_in_export'=>'Export'] as $flag=>$label)<label><input type="checkbox" name="{{ $flag }}" value="1"> {{ $label }}</label>@endforeach<button class="btn btn-primary ms-auto">Add field</button></div>
+            </form>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Field</th><th>Scope</th><th>Type</th><th>Position</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+                @forelse($fieldDefinitions as $field)<tr><td>{{ $field->label }} <small class="text-secondary">{{ $field->key }}</small></td><td>{{ $field->scope === 'order_item' ? 'Each item' : 'Order' }}</td><td>{{ $field->type }}</td><td>{{ $field->section ?: 'Main' }} · {{ $field->sort_order }}</td><td>{{ $field->is_active ? 'Shown' : 'Hidden' }}</td><td class="d-flex gap-1"><form method="post" action="{{ route('settings.order-fields.toggle', $field->id) }}">@csrf<button class="btn btn-sm btn-outline-secondary">{{ $field->is_active ? 'Hide' : 'Show' }}</button></form>@foreach(['up','down'] as $direction)<form method="post" action="{{ route('settings.order-fields.move', [$field->id,$direction]) }}">@csrf<button class="btn btn-sm btn-outline-secondary" aria-label="Move {{ $direction }}">{{ $direction === 'up' ? '↑' : '↓' }}</button></form>@endforeach</td></tr>
+                @empty<tr><td colspan="6" class="text-center text-secondary p-3">No custom fields defined.</td></tr>@endforelse
+            </tbody></table></div>
+        </div>
+    </div>
     <div class="col-12" id="installment-plans">
         <div class="card p-4">
             <h2 class="section-title">Installment Plans</h2>

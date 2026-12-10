@@ -35,6 +35,27 @@ class FactoryWorkflowTest extends TestCase
         $this->assertSame(0, bccomp('130.00', (string) DB::table('order_installment_schedules')->where('order_id', 1)->sum('amount'), 2));
     }
 
+    public function test_custom_item_field_is_validated_saved_and_does_not_change_money_total(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Administrator / Owner']));
+        $this->post('/parties/customer', ['name' => 'Custom Field Customer'])->assertRedirect();
+        $customer = DB::table('customers')->first();
+        DB::table('field_definitions')->insert([
+            'scope' => 'order_item', 'key' => 'material_code', 'label' => 'Material code', 'type' => 'text',
+            'required' => true, 'column_width' => 'half', 'sort_order' => 1, 'show_on_form' => true,
+            'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->post('/orders', [
+            'customer_id' => $customer->id,
+            'items' => [['product_type' => 'Generic service', 'unit' => 'unit', 'quantity' => 3, 'unit_price' => '12.50', 'custom_fields' => ['material_code' => 'ABC-1']]],
+        ])->assertRedirect('/?page_name=order&id=1');
+
+        $item = DB::table('order_items')->where('order_id', 1)->first();
+        self::assertSame('ABC-1', json_decode($item->custom_fields, true)['material_code']);
+        self::assertSame(0, bccomp('37.50', (string) DB::table('orders')->where('id', 1)->value('total'), 2));
+    }
+
     public function test_staff_can_create_customer_order_and_initial_payment_with_allocation(): void
     {
         $this->actingAs(User::factory()->create(['role'=>'Administrator / Owner']));

@@ -48,7 +48,7 @@ class SettingsController extends Controller
 
     public function prepareWorkspace(Request $request, string $page, array $data): array
     {
-        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['dimensionFormulas']=DB::table('dimension_formulas')->get()->keyBy('kind'); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); }
+        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['dimensionFormulas']=DB::table('dimension_formulas')->get()->keyBy('kind'); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); $data['fieldDefinitions']=DB::table('field_definitions')->orderBy('scope')->orderBy('sort_order')->get(); }
         return $data;
     }
 }

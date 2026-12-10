@@ -43,6 +43,14 @@
                         <label class="form-label">Order notes</label>
                         <textarea class="form-control" name="notes" rows="2">{{old('notes', $editing ? $record->notes : '')}}</textarea>
                     </div>
+                    @foreach($orderFields as $field)
+                        @php($savedOrderFields = $editing ? (json_decode($record->custom_fields ?? '[]', true) ?: []) : [])
+                        <div class="{{ $field->column_width === 'half' ? 'col-md-6' : ($field->column_width === 'third' ? 'col-md-4' : 'col-12') }}">
+                            <label class="form-label">{{ $field->label }}{{ $field->required ? ' *' : '' }} @if($field->label_alt)<span lang="ur" dir="rtl">{{ $field->label_alt }}</span>@endif</label>
+                            @include('orders.custom-field-input', ['field' => $field, 'name' => 'custom_fields['.$field->key.']', 'value' => old('custom_fields.'.$field->key, $savedOrderFields[$field->key] ?? $field->default_value)])
+                            @if($field->help_text)<small class="text-secondary">{{ $field->help_text }}</small>@endif
+                        </div>
+                    @endforeach
                 </div>
             </div>
             <div class="card p-4">
@@ -180,6 +188,13 @@
                 <label class="form-label">Item notes</label>
                 <input class="form-control item-notes" type="text" name="items[__INDEX__][notes]" maxlength="255" placeholder="Optional item notes">
             </div>
+            @foreach($itemFields as $field)
+                <div class="{{ $field->column_width === 'half' ? 'col-md-6' : ($field->column_width === 'third' ? 'col-md-4' : 'col-12') }}">
+                    <label class="form-label">{{ $field->label }}{{ $field->required ? ' *' : '' }} @if($field->label_alt)<span lang="ur" dir="rtl">{{ $field->label_alt }}</span>@endif</label>
+                    @include('orders.custom-field-input', ['field' => $field, 'name' => 'items[__INDEX__][custom_fields]['.$field->key.']', 'value' => $field->default_value])
+                    @if($field->help_text)<small class="text-secondary">{{ $field->help_text }}</small>@endif
+                </div>
+            @endforeach
         </div>
     </div>
 </template>
