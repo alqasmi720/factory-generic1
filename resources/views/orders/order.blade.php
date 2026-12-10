@@ -32,6 +32,11 @@
 @endif
 
 <div class="row g-4 align-items-start">
+    @if(!empty($installmentSchedule))
+    <div class="col-12"><div class="card"><div class="card-head"><div><h2 class="section-title">Installment schedule</h2><p class="section-sub">Total payable: PKR {{ number_format((float) $installmentTerms->total_payable, 2) }}</p></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Payment</th><th>Due date</th><th>Amount</th><th>Paid</th><th>Remaining</th><th>Status</th></tr></thead><tbody>
+        @foreach($installmentSchedule as $entry)<tr><td>{{ $entry['type'] === 'down_payment' ? 'Down payment' : 'Installment '.$entry['number'] }}</td><td>{{ \Carbon\Carbon::parse($entry['due_date'])->format('d M Y') }}</td><td>PKR {{ number_format((float) $entry['amount'], 2) }}</td><td>PKR {{ number_format((float) $entry['paid'], 2) }}</td><td>PKR {{ number_format((float) $entry['remaining'], 2) }}</td><td>{{ ucfirst($entry['status']) }}</td></tr>@endforeach
+    </tbody></table></div></div></div>
+    @endif
     <div class="col-xl-8 d-flex flex-column gap-4">
         <div class="card">
             <div class="card-head">

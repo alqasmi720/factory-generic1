@@ -12,6 +12,29 @@ class FactoryWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_installment_order_saves_plan_snapshot_and_due_schedule(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Administrator / Owner']));
+        $this->post('/parties/customer', ['name' => 'Schedule Customer'])->assertRedirect();
+        $customer = DB::table('customers')->first();
+        $plan = DB::table('installment_plans')->insertGetId([
+            'name' => 'Three payments', 'active' => true, 'duration' => 3,
+            'additional_charge_percent' => 30, 'down_payment_percent' => 27,
+            'frequency' => 'monthly', 'first_due_rule' => 'after_one_period',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->post('/orders', [
+            'customer_id' => $customer->id, 'payment_type' => 'installments', 'installment_plan_id' => $plan,
+            'items' => [['product_type' => 'Work item', 'unit' => 'pcs', 'quantity' => 1, 'unit_price' => '100.00']],
+        ])->assertRedirect('/?page_name=order&id=1');
+
+        $this->assertDatabaseHas('orders', ['id' => 1, 'total' => '130.00']);
+        $this->assertDatabaseHas('order_installment_terms', ['order_id' => 1, 'original_total' => '100.00', 'total_payable' => '130.00']);
+        $this->assertSame(0, bccomp('35.10', (string) DB::table('customer_payments')->where('order_id', 1)->value('amount'), 2));
+        $this->assertSame(0, bccomp('130.00', (string) DB::table('order_installment_schedules')->where('order_id', 1)->sum('amount'), 2));
+    }
+
     public function test_staff_can_create_customer_order_and_initial_payment_with_allocation(): void
     {
         $this->actingAs(User::factory()->create(['role'=>'Administrator / Owner']));

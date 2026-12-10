@@ -20,7 +20,7 @@
             ['Overview',[['dashboard','Dashboard','bi-grid-1x2']]],
             ['Production',[['products','Products','bi-box-seam'],['orders','Orders','bi-receipt'],['production','Production','bi-gear']]],
             ['Customers & suppliers',[['customers','Customers','bi-people'],['suppliers','Suppliers','bi-truck']]],
-            ['Finance',[['purchases','Purchases','bi-bag'],['transactions','Payments','bi-cash-coin'],['expenses','Expenses','bi-wallet2'],['reports','Reports','bi-bar-chart']]],
+            ['Finance',[['purchases','Purchases','bi-bag'],['installments','Installments','bi-calendar2-week'],['transactions','Payments','bi-cash-coin'],['expenses','Expenses','bi-wallet2'],['reports','Reports','bi-bar-chart']]],
             ['People',[
                 ['employees','Employees','bi-people'],
                 ['attendance','Attendance','bi-calendar-check'],
@@ -42,7 +42,7 @@
         @foreach($navGroups as [$group,$links])
             @php($visibleLinks = collect($links)->filter(fn($item) =>
                 (!in_array($item[0],['users','settings','audit','imports','backup']) || auth()->user()->role==='Administrator / Owner')
-                && (!in_array($item[0],['products','reports','transactions','purchases','expenses','customers','suppliers','departments','payroll']) || auth()->user()->role!=='Operational Staff')
+                && (!in_array($item[0],['products','reports','transactions','purchases','installments','expenses','customers','suppliers','departments','payroll']) || auth()->user()->role!=='Operational Staff')
                 && (!in_array($item[0],['departments']) || auth()->user()->role!=='Accounts Staff')
             ))
             @if($visibleLinks->isNotEmpty())
@@ -55,6 +55,8 @@
                             <span class="nav-badge">{{$sidebarActiveOrders}}</span>
                         @elseif($key==='transactions' && $sidebarPaymentCount)
                             <span class="nav-badge nav-badge-amber">{{$sidebarPaymentCount}}</span>
+                        @elseif($key==='installments' && $sidebarOverdueInstallments)
+                            <span class="nav-badge nav-badge-amber">{{$sidebarOverdueInstallments}}</span>
                         @endif
                     </a>
                 @endforeach
@@ -110,6 +112,7 @@
         'backup' => ['Administration', 'Backup & Restore'],
         'users' => ['Administration', 'User Management'],
         'settings' => ['Administration', 'Settings'],
+        'installments' => ['Finance', 'Installments'],
         default => ['Workspace', ucfirst(str_replace('-', ' ', $page))],
     })
 
@@ -215,6 +218,8 @@
                 @include('admin.users')
             @elseif($page==='settings')
                 @include('admin.settings')
+            @elseif($page==='installments')
+                @include('finance.installments')
             @elseif($page==='purchases')
                 @include('purchases.purchases')
             @elseif($page==='allocate')

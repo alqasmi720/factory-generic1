@@ -26,6 +26,7 @@ class WorkspaceController extends Controller
             'sidebarPaymentCount' => $request->user()->role === 'Operational Staff' ? 0
                 : DB::table('customer_payments')->whereNull('voided_at')->whereDate('paid_at',today())->count()
                     + DB::table('supplier_payments')->whereNull('voided_at')->whereDate('paid_at',today())->count(),
+            'sidebarOverdueInstallments' => $request->user()->role === 'Operational Staff' ? 0 : DB::table('order_installment_schedules')->whereDate('due_date', '<', today())->count(),
         ];
         $data = app(\App\Http\Controllers\BackupController::class)->prepareWorkspace($request, $page, $data);
         $data = app(\App\Http\Controllers\Search\SearchController::class)->globalResults($request, $page, $data);
@@ -44,6 +45,7 @@ class WorkspaceController extends Controller
         $data = app(\App\Http\Controllers\Settings\SettingsController::class)->prepareWorkspace($request, $page, $data);
         $data = app(\App\Http\Controllers\AdminWorkspaceController::class)->prepareWorkspace($request, $page, $data);
         $data = app(\App\Http\Controllers\Reports\ReportController::class)->prepareWorkspace($request, $page, $data);
+        $data = app(\App\Http\Controllers\InstallmentController::class)->prepareWorkspace($request, $page, $data);
         $data['ledger'] = app(OperationalLedger::class);
         return view('factory', $data);
     }

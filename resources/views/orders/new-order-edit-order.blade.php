@@ -65,7 +65,11 @@
                 <div class="d-flex justify-content-between py-2 border-bottom"><span class="fw-semibold">Remaining amount</span><strong class="tabular-nums" id="balanceLabel">PKR 0.00</strong></div>
                 <div class="text-danger small mt-2 d-none" id="balanceError">Initial payment cannot exceed the items total.</div>
 
-                <h2 class="section-title mt-4 mb-3">4. Initial payment</h2>
+                <h2 class="section-title mt-4 mb-3">4. Payment plan</h2>
+                <div class="mb-3"><label class="form-label">Payment type</label><select class="form-select" name="payment_type" id="paymentType"><option value="full">Full payment</option><option value="installments">Installments</option></select></div>
+                <div class="mb-3 d-none" id="installmentPlanWrap"><label class="form-label">Installment plan</label><select class="form-select" name="installment_plan_id" id="installmentPlan"><option value="">Choose a plan</option>@foreach($installmentPlans as $plan)<option value="{{ $plan->id }}">{{ $plan->name }} · {{ $plan->duration }} payments · {{ number_format((float)$plan->additional_charge_percent, 2) }}% charge</option>@endforeach</select></div>
+                <div class="small text-secondary mb-3 d-none" id="installmentPreview" aria-live="polite"></div>
+                <h2 class="section-title mt-4 mb-3">5. Initial payment</h2>
                 <div class="mb-3">
                     <label class="form-label">Payment amount</label>
                     <input class="form-control" type="number" name="initial_payment" id="initialPayment" min="0" step=".01" value="{{old('initial_payment',0)}}"><small class="text-secondary">Must not exceed the order total.</small>
@@ -91,6 +95,14 @@
         </div>
     </div>
 </form>
+<script>
+(() => {
+ const type=document.getElementById('paymentType'),wrap=document.getElementById('installmentPlanWrap'),plan=document.getElementById('installmentPlan'),preview=document.getElementById('installmentPreview'),total=document.getElementById('totalLabel'),payment=document.getElementById('initialPayment');
+ if(!type)return;
+ const refresh=async()=>{const installments=type.value==='installments';wrap.classList.toggle('d-none',!installments);plan.required=installments;preview.classList.toggle('d-none',!installments);if(!installments||!plan.value){preview.textContent='';return;}const amount=(total.textContent.match(/[\d,.]+/)||['0'])[0].replaceAll(',','');const query=new URLSearchParams({total:amount,plan_id:plan.value,order_date:new Date().toISOString().slice(0,10)});const response=await fetch('{{ route('installments.preview') }}?'+query,{headers:{Accept:'application/json'}});if(!response.ok){preview.textContent='Could not calculate this schedule.';return;}const data=await response.json();payment.value=data.down_payment;preview.textContent=`Total with charge: ${data.total_payable}. Down payment: ${data.down_payment}. ${data.schedule.length-1} scheduled payments.`;};
+ type.addEventListener('change',refresh);plan.addEventListener('change',refresh);new MutationObserver(refresh).observe(total,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 
 <template id="orderItemTemplate">
     <div class="rounded-4 p-3 order-item-row" style="background:#F8F9FA;border:1px solid #E9ECEF" data-index="__INDEX__">

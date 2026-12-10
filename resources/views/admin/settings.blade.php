@@ -6,6 +6,25 @@
 </div>
 
 <div class="row g-4 align-items-start">
+    <div class="col-12" id="installment-plans">
+        <div class="card p-4">
+            <h2 class="section-title">Installment Plans</h2>
+            <p class="section-sub">Set the schedule length, one-time charge, down payment, and due-date frequency.</p>
+            <form method="post" action="{{ route('installment-plans.save') }}" class="row g-3 mb-4">@csrf
+                <div class="col-md-3"><label class="form-label">Plan name</label><input class="form-control" name="name" required maxlength="120"></div>
+                <div class="col-md-2"><label class="form-label">Number of payments</label><input class="form-control" type="number" name="duration" min="1" max="120" required></div>
+                <div class="col-md-2"><label class="form-label">Additional charge (%)</label><input class="form-control" type="number" name="additional_charge_percent" min="0" step="0.01" value="0" required></div>
+                <div class="col-md-2"><label class="form-label">Down payment (%)</label><input class="form-control" type="number" name="down_payment_percent" min="0" max="100" step="0.01" value="0" required></div>
+                <div class="col-md-2"><label class="form-label">Frequency</label><select class="form-select" name="frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="days">Every N days</option></select></div>
+                <div class="col-md-1"><label class="form-label">Days</label><input class="form-control" type="number" name="interval_days" min="1" value="30"></div>
+                <div class="col-12 d-flex gap-3 align-items-center"><label class="form-check-label"><input class="form-check-input" type="checkbox" name="allow_overrides" value="1"> Allow order overrides</label><label class="form-check-label"><input class="form-check-input" type="checkbox" name="active" value="1" checked> Active</label><button class="btn btn-primary ms-auto">Add plan</button></div>
+            </form>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Plan</th><th>Payments</th><th>Charge</th><th>Down payment</th><th>Frequency</th><th>Status</th><th></th></tr></thead><tbody>
+                @forelse($plans as $plan)<tr><td>{{ $plan->name }}</td><td>{{ $plan->duration }}</td><td>{{ $plan->additional_charge_percent }}%</td><td>{{ $plan->down_payment_percent }}%</td><td>{{ $plan->frequency === 'days' ? 'Every '.$plan->interval_days.' days' : ucfirst($plan->frequency) }}</td><td>{{ $plan->active ? 'Active' : 'Inactive' }}</td><td><form method="post" action="{{ route('installment-plans.toggle', $plan->id) }}">@csrf<button class="btn btn-sm btn-outline-secondary">{{ $plan->active ? 'Deactivate' : 'Activate' }}</button></form></td></tr>
+                @empty<tr><td colspan="7" class="text-center text-secondary p-3">No plans yet.</td></tr>@endforelse
+            </tbody></table></div>
+        </div>
+    </div>
     <div class="col-12">
         <div class="card p-4">
             <h2 class="section-title">Nali &amp; Kat Formula Configuration</h2>
