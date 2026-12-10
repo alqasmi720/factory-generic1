@@ -15,6 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('field_definitions')->where('key', 'notes')->doesntExist()) {
+            DB::table('field_definitions')->insert([
+                'scope' => 'order_item', 'key' => 'notes', 'label' => 'Notes', 'type' => 'text',
+                'required' => false, 'column_width' => 'full', 'sort_order' => 100,
+                'show_on_form' => true, 'show_on_list' => false, 'show_on_invoice' => true,
+                'show_in_statements' => false, 'show_in_reports' => false, 'show_in_export' => false,
+                'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
         $defaultDepts = [
             ['name' => 'Production', 'description' => 'Manufacturing and assembly line operations'],
             ['name' => 'Packaging', 'description' => 'Box folding, bundling, and packaging'],
