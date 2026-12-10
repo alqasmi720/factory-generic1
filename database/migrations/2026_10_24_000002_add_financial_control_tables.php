@@ -13,7 +13,7 @@ return new class extends Migration {
         });
         Schema::table('customers', function (Blueprint $table) { $table->decimal('opening_balance',14,2)->default(0); });
         Schema::table('suppliers', function (Blueprint $table) { $table->decimal('opening_balance',14,2)->default(0); });
-        Schema::table('orders', function (Blueprint $table) { $table->string('delivery_status')->default('Pending')->index(); $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete(); });
+        Schema::table('orders', function (Blueprint $table) { $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete(); });
         Schema::table('purchases', function (Blueprint $table) { $table->string('status')->default('Open')->index(); $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete(); });
         Schema::table('customer_payments', function (Blueprint $table) { $table->string('number')->unique()->nullable(); $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete(); $table->dateTime('voided_at')->nullable(); $table->foreignId('voided_by')->nullable()->constrained('users')->nullOnDelete(); $table->text('void_reason')->nullable(); });
         Schema::table('supplier_payments', function (Blueprint $table) { $table->string('number')->unique()->nullable(); $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete(); $table->dateTime('voided_at')->nullable(); $table->foreignId('voided_by')->nullable()->constrained('users')->nullOnDelete(); $table->text('void_reason')->nullable(); });
@@ -30,7 +30,7 @@ return new class extends Migration {
         Schema::table('supplier_payments', function(Blueprint $table) { $table->dropConstrainedForeignId('voided_by'); $table->dropConstrainedForeignId('recorded_by'); $table->dropUnique(['number']); $table->dropColumn(['number','voided_at','void_reason']); });
         Schema::table('customer_payments', function(Blueprint $table) { $table->dropConstrainedForeignId('voided_by'); $table->dropConstrainedForeignId('recorded_by'); $table->dropUnique(['number']); $table->dropColumn(['number','voided_at','void_reason']); });
         Schema::table('purchases', function(Blueprint $table) { $table->dropConstrainedForeignId('created_by'); $table->dropColumn('status'); });
-        Schema::table('orders', function(Blueprint $table) { $table->dropConstrainedForeignId('created_by'); $table->dropColumn(['delivery_status']); });
+        Schema::table('orders', function(Blueprint $table) { $table->dropConstrainedForeignId('created_by'); });
         Schema::table('suppliers', function(Blueprint $table) { $table->dropColumn('opening_balance'); }); Schema::table('customers', function(Blueprint $table) { $table->dropColumn('opening_balance'); });
         Schema::table('users', function(Blueprint $table) { $table->dropIndex(['role']); $table->dropColumn(['role','active']); });
     }

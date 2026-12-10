@@ -25,7 +25,6 @@ return new class extends Migration {
         Schema::table('orders', function (Blueprint $table) {
             $table->index('ordered_at', 'orders_ordered_at_idx');
             $table->index('status', 'orders_status_idx');
-            $table->index('expected_at', 'orders_expected_at_idx');
         });
 
         Schema::table('purchases', function (Blueprint $table) {
@@ -56,7 +55,6 @@ return new class extends Migration {
         });
 
         Schema::table('orders', function (Blueprint $table) {
-            $table->dropIndex('orders_expected_at_idx');
             $table->dropIndex('orders_status_idx');
             $table->dropIndex('orders_ordered_at_idx');
         });

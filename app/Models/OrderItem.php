@@ -10,34 +10,17 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'order_id',
-        'product_id',
-        'product_code',
-        'product_name',
-        'product_type',
-        'paper_grade',
-        'paper_type',
-        'length',
-        'width',
-        'height',
-        'unit',
-        'quantity',
-        'unit_price',
-        'line_total',
-        'notes',
-    ];
+    protected $fillable = ['order_id', 'description', 'quantity', 'unit_price', 'line_total', 'custom_fields'];
 
     protected $casts = [
-        'length' => 'decimal:2',
-        'width' => 'decimal:2',
-        'height' => 'decimal:2',
+        'quantity' => 'integer',
         'unit_price' => 'decimal:2',
         'line_total' => 'decimal:2',
+        'custom_fields' => 'array',
     ];
 
-    public function product(): BelongsTo
+    public function order(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Order::class);
     }
 }
