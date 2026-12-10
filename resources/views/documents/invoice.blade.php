@@ -26,6 +26,14 @@
 @endforeach
 </tbody></table>
 <div class="summary"><div><span>Total</span><strong>{{ $currencyCode }} {{ number_format((float)$order->total,2) }}</strong></div><div><span>Paid</span><strong>{{ $currencyCode }} {{ number_format((float)$paid,2) }}</strong></div><div><span>Balance due</span><strong>{{ $currencyCode }} {{ number_format(max(0,(float)$order->total-(float)$paid),2) }}</strong></div></div>
+@if(!empty($installmentSchedule))
+<h3>Installment schedule</h3>
+<table><thead><tr><th>Payment</th><th>Due date</th><th class="num">Amount</th><th class="num">Paid</th><th class="num">Remaining</th></tr></thead><tbody>
+@foreach($installmentSchedule as $row)<tr><td>{{ $row['type'] === 'down_payment' ? 'Down payment' : 'Installment '.$row['number'] }}</td><td>{{ \Carbon\Carbon::parse($row['due_date'])->format('d M Y') }}</td><td class="num">{{ $currencyCode }} {{ number_format((float)$row['amount'],2) }}</td><td class="num">{{ $currencyCode }} {{ number_format((float)$row['paid'],2) }}</td><td class="num">{{ $currencyCode }} {{ number_format((float)$row['remaining'],2) }}</td></tr>@endforeach
+</tbody></table>
+@php($next = collect($installmentSchedule)->where('remaining','!=','0.00')->sortBy('due_date')->first())
+@if($next)<p><strong>Next due:</strong> {{ \Carbon\Carbon::parse($next['due_date'])->format('d M Y') }} · {{ $currencyCode }} {{ number_format((float)$next['remaining'],2) }}</p>@endif
+@endif
 @if($payments->isNotEmpty())<h3>Payments</h3><table><thead><tr><th>Date</th><th>Reference</th><th class="num">Amount</th></tr></thead><tbody>@foreach($payments as $payment)<tr><td>{{ \Carbon\Carbon::parse($payment->paid_at)->format('d M Y') }}</td><td>{{ $payment->number ?: $payment->reference ?: $payment->method }}</td><td class="num">{{ number_format((float)$payment->allocated_amount,2) }}</td></tr>@endforeach</tbody></table>@endif
 @if($companyFooter)<p style="margin-top:24px;text-align:center;color:#64748b">{{ $companyFooter }}</p>@endif
 @if(!empty($autoprint))<script>window.addEventListener('load',()=>window.print())</script>@endif

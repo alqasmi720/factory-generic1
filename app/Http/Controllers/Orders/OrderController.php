@@ -26,6 +26,8 @@ class OrderController extends Controller
             'payment_method' => 'nullable|string|max:40', 'payment_reference' => 'nullable|string|max:120',
             'payment_type' => 'nullable|in:full,installments',
             'installment_plan_id' => 'nullable|required_if:payment_type,installments|integer|exists:installment_plans,id',
+            'installment_duration' => 'nullable|integer|min:1|max:120',
+            'down_payment_percent' => 'nullable|numeric|min:0|max:100',
             'items' => 'required|array|min:1',
             'items.*.description' => 'required|string|max:255',
             'items.*.quantity' => 'required|integer|min:1|max:10000000',
@@ -43,7 +45,13 @@ class OrderController extends Controller
         $total = $originalTotal;
         if (($v['payment_type'] ?? 'full') === 'installments') {
             $plan = DB::table('installment_plans')->where('id', $v['installment_plan_id'])->where('active', true)->first() ?? abort(422, 'Choose an active installment plan.');
-            $schedule = $schedules->build($originalTotal, (array) $plan, ($v['ordered_at'] ?? now())->toString());
+            $overrides = [];
+            if (!empty($v['installment_duration']) || isset($v['down_payment_percent'])) {
+                abort_unless((bool) $plan->allow_overrides, 422, 'This plan does not allow overrides.');
+                if (!empty($v['installment_duration'])) $overrides['duration'] = (int) $v['installment_duration'];
+                if (isset($v['down_payment_percent']) && $v['down_payment_percent'] !== '') $overrides['down_payment_percent'] = $v['down_payment_percent'];
+            }
+            $schedule = $schedules->build($originalTotal, (array) $plan, (string) ($v['ordered_at'] ?? now()->toDateString()), $overrides);
             $total = $schedule['total_payable'];
             $v['initial_payment'] = $schedule['down_payment'];
         }
@@ -116,6 +124,7 @@ class OrderController extends Controller
 
     public function updateOrderDetails(Request $request, int $id, OrderPricingService $pricing, AuditLogger $audit, OrderFieldService $fields)
     {
+        abort_if(DB::table('order_installment_terms')->where('order_id', $id)->exists(), 422, 'Installment orders must be rescheduled using the Reschedule action.');
         $v = $request->validate(['customer_id' => 'required|exists:customers,id', 'ordered_at' => 'required|date', 'items' => 'required|array|min:1', 'items.*.description' => 'required|string|max:255', 'items.*.quantity' => 'required|integer|min:1|max:10000000', 'items.*.unit_price' => 'required|numeric|min:0|max:9999999999.99|decimal:0,2']);
         $request->validate($fields->rules('order') + $fields->rules('order_item'));
         $v['custom_fields'] = $fields->values((array) $request->input('custom_fields', []), 'order');

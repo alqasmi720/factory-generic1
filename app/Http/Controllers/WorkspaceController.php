@@ -26,7 +26,15 @@ class WorkspaceController extends Controller
             'sidebarPaymentCount' => $request->user()->role === 'Operational Staff' ? 0
                 : DB::table('customer_payments')->whereNull('voided_at')->whereDate('paid_at',today())->count()
                     + DB::table('supplier_payments')->whereNull('voided_at')->whereDate('paid_at',today())->count(),
-            'sidebarOverdueInstallments' => $request->user()->role === 'Operational Staff' ? 0 : DB::table('order_installment_schedules')->whereDate('due_date', '<', today())->count(),
+            'sidebarOverdueInstallments' => $request->user()->role === 'Operational Staff' ? 0 : (function () {
+                $count = 0;
+                foreach (DB::table('order_installment_schedules')->distinct()->pluck('order_id') as $orderId) {
+                    foreach (app(\App\Services\InstallmentScheduleService::class)->scheduleForOrder((int) $orderId) as $row) {
+                        if (bccomp((string) $row['remaining'], '0.00', 2) > 0 && $row['due_date'] < today()->toDateString()) $count++;
+                    }
+                }
+                return $count;
+            })(),
         ];
         $data = app(\App\Http\Controllers\BackupController::class)->prepareWorkspace($request, $page, $data);
         $data = app(\App\Http\Controllers\Search\SearchController::class)->globalResults($request, $page, $data);

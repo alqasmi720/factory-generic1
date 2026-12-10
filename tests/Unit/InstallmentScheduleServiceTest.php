@@ -45,4 +45,51 @@ class InstallmentScheduleServiceTest extends TestCase
         self::assertSame('5.00', $result[1]['paid']);
         self::assertSame('partly', $result[1]['status']);
     }
+
+    public function test_fixed_and_percentage_down_payments_and_zero_charge(): void
+    {
+        $plan = [
+            'duration' => 2, 'additional_charge_percent' => 0,
+            'down_payment_percent' => 25, 'frequency' => 'monthly',
+            'first_due_rule' => 'from_order',
+        ];
+        $fixed = (new InstallmentScheduleService())->build('100.00', $plan, '2027-01-01', [
+            'down_payment_amount' => '30.00',
+        ]);
+        self::assertSame('30.00', $fixed['down_payment']);
+        self::assertSame('100.00', $fixed['total_payable']);
+        self::assertSame('35.00', $fixed['schedule'][1]['amount']);
+        self::assertSame('35.00', $fixed['schedule'][2]['amount']);
+
+        $percent = (new InstallmentScheduleService())->build('100.00', $plan, '2027-01-01');
+        self::assertSame('25.00', $percent['down_payment']);
+    }
+
+    public function test_every_n_days_uses_fixed_intervals(): void
+    {
+        $result = (new InstallmentScheduleService())->build('100.00', [
+            'duration' => 3, 'additional_charge_percent' => 0, 'down_payment_percent' => 0,
+            'frequency' => 'days', 'interval_days' => 10, 'first_due_rule' => 'from_order',
+        ], '2027-01-01');
+        self::assertSame('2027-01-11', $result['schedule'][2]['due_date']);
+        self::assertSame('2027-01-21', $result['schedule'][3]['due_date']);
+    }
+
+    public function test_payment_application_handles_exact_over_and_early_payment(): void
+    {
+        $schedule = [
+            ['due_date' => '2027-02-01', 'amount' => '25.00'],
+            ['due_date' => '2027-03-01', 'amount' => '25.00'],
+        ];
+        $exact = (new InstallmentScheduleService())->applyPayments($schedule, '50.00', '2027-01-15');
+        self::assertSame('paid', $exact[0]['status']);
+        self::assertSame('paid', $exact[1]['status']);
+
+        $over = (new InstallmentScheduleService())->applyPayments($schedule, '80.00', '2027-01-15');
+        self::assertSame('0.00', $over[1]['remaining']);
+
+        $early = (new InstallmentScheduleService())->applyPayments($schedule, '10.00', '2027-01-15');
+        self::assertSame('partly', $early[0]['status']);
+        self::assertSame('10.00', $early[0]['paid']);
+    }
 }

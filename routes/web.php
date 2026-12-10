@@ -78,6 +78,8 @@ Route::middleware('auth')->group(function(){
     Route::post('/settings/order-core-fields', [FieldDefinitionController::class, 'saveCore'])->middleware('role:Administrator / Owner')->name('settings.order-core-fields.save');
     Route::post('/installment-plans', [InstallmentController::class, 'savePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.save');
     Route::post('/installment-plans/{id}/toggle', [InstallmentController::class, 'togglePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.toggle');
+    Route::delete('/installment-plans/{id}', [InstallmentController::class, 'deletePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.delete');
+    Route::post('/installments/orders/{orderId}/reschedule', [InstallmentController::class, 'reschedule'])->middleware('role:Administrator / Owner,Manager,Accounts Staff')->name('installments.reschedule');
     Route::get('/installments/preview', [InstallmentController::class, 'preview'])->middleware('role:Administrator / Owner,Manager,Accounts Staff')->name('installments.preview');
     Route::post('/users',[UserController::class,'saveUser'])->middleware('role:Administrator / Owner');
     Route::post('/users/{id}/toggle-status',[UserController::class,'toggleUserStatus'])->middleware('role:Administrator / Owner')->name('users.toggle-status');

@@ -30,7 +30,11 @@ class DocumentController extends Controller
         $factoryPhone=$settings['factory_phone'] ?? null;
         $orderFields=DB::table('field_definitions')->where('scope','order')->where('is_active',true)->get();
         $itemFields=DB::table('field_definitions')->where('scope','order_item')->where('is_active',true)->get();
-        return view('documents.invoice',compact('order','items','payments','paid','companyName','factoryAddress','factoryPhone','orderFields','itemFields','autoprint'));
+        $installmentTerms = DB::table('order_installment_terms')->where('order_id',$id)->first();
+        $installmentSchedule = $installmentTerms
+            ? app(\App\Services\InstallmentScheduleService::class)->scheduleForOrder($id)
+            : [];
+        return view('documents.invoice',compact('order','items','payments','paid','companyName','factoryAddress','factoryPhone','orderFields','itemFields','autoprint','installmentTerms','installmentSchedule'));
     }
 
     public function customerStatement(int $id, Request $request)
@@ -50,7 +54,19 @@ class DocumentController extends Controller
         });
         $payments=DB::table('customer_payments')->where('customer_id',$id)->whereNull('voided_at')->get()->map(fn($r)=>(object)['date'=>$r->paid_at,'reference'=>$r->number,'description'=>'Payment · '.$r->method,'debit'=>'0.00','credit'=>(string)$r->amount]);
         [$entries,$opening]=$this->statementPeriod($charges->concat($payments),$customer->opening_balance,$from,$to);
-        return view('documents.statement', ['party'=>$customer,'type'=>'Customer statement','entries'=>$entries,'opening'=>$opening,'from'=>$from,'to'=>$to]);
+        $orderIds = DB::table('orders')->where('customer_id',$id)->whereNotIn('status',['Cancelled'])->pluck('id');
+        $installmentSchedule = collect();
+        foreach ($orderIds as $orderId) {
+            $hasTerms = DB::table('order_installment_terms')->where('order_id',$orderId)->exists();
+            if ($hasTerms) {
+                foreach (app(\App\Services\InstallmentScheduleService::class)->scheduleForOrder((int)$orderId) as $row) {
+                    $row['order_id'] = (int)$orderId;
+                    $row['order_number'] = (string) DB::table('orders')->where('id',$orderId)->value('number');
+                    $installmentSchedule->push((object)$row);
+                }
+            }
+        }
+        return view('documents.statement', ['party'=>$customer,'type'=>'Customer statement','entries'=>$entries,'opening'=>$opening,'from'=>$from,'to'=>$to,'installmentSchedule'=>$installmentSchedule]);
     }
 
     public function customerStatementPdf(int $id,Request $request)

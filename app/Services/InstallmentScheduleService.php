@@ -7,6 +7,23 @@ use InvalidArgumentException;
 
 class InstallmentScheduleService
 {
+    public function scheduleForOrder(int $orderId, ?string $asOf = null): array
+    {
+        $paid = \Illuminate\Support\Facades\DB::table('customer_payment_allocations as a')
+            ->join('customer_payments as p', 'p.id', '=', 'a.customer_payment_id')
+            ->where('a.order_id', $orderId)
+            ->whereNull('p.voided_at')
+            ->sum('a.amount');
+        $schedule = \Illuminate\Support\Facades\DB::table('order_installment_schedules')
+            ->where('order_id', $orderId)
+            ->orderBy('due_date')
+            ->orderBy('number')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+        return $this->applyPayments($schedule, (string) $paid, $asOf);
+    }
+
     /** Allocate order payments to due rows from the earliest due date forward. */
     public function applyPayments(array $schedule, string|int|float $paidTotal, ?string $asOf = null): array
     {
@@ -38,7 +55,12 @@ class InstallmentScheduleService
 
         $charge = bcdiv(bcmul($total, (string) $chargePercent, 6), '100', 2);
         $payable = bcadd($total, $charge, 2);
-        $down = bcdiv(bcmul($payable, (string) $downPercent, 6), '100', 2);
+        $down = array_key_exists('down_payment_amount', $overrides)
+            ? number_format((float) $overrides['down_payment_amount'], 2, '.', '')
+            : bcdiv(bcmul($payable, (string) $downPercent, 6), '100', 2);
+        if (bccomp($down, $payable, 2) > 0 || bccomp($down, '0.00', 2) < 0) {
+            throw new InvalidArgumentException('Down payment must be between zero and the payable total.');
+        }
         $remaining = bcsub($payable, $down, 2);
 
         $distribution = $plan['custom_distribution'] ?? null;
