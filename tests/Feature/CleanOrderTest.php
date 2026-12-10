@@ -12,6 +12,96 @@ class CleanOrderTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function fieldPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'scope' => 'order',
+            'key' => 'reference',
+            'label' => 'Reference',
+            'label_alt' => 'حوالہ',
+            'help_text' => 'Enter a reference',
+            'placeholder' => 'ABC-123',
+            'type' => 'text',
+            'options' => '',
+            'unit' => '',
+            'default_value' => '',
+            'required' => '1',
+            'min' => '',
+            'max' => '',
+            'max_length' => '80',
+            'section' => 'Order details',
+            'column_width' => 'half',
+            'sort_order' => '10',
+            'show_on_form' => '1',
+            'show_on_list' => '1',
+            'show_on_invoice' => '1',
+            'show_in_statements' => '1',
+            'show_in_reports' => '1',
+            'show_in_export' => '1',
+        ], $overrides);
+    }
+
+    public function test_field_create_edit_reorder_hide_and_delete_safety(): void
+    {
+        $owner = User::factory()->create(['role' => 'Administrator / Owner']);
+        $this->actingAs($owner);
+
+        $this->post('/settings/order-fields', $this->fieldPayload())->assertRedirect();
+        $field = DB::table('field_definitions')->where('key', 'reference')->first();
+        self::assertNotNull($field);
+
+        $update = $this->fieldPayload([
+            'label' => 'Updated reference',
+            'sort_order' => '20',
+        ]);
+        unset($update['scope'], $update['key']);
+        $this->post('/settings/order-fields/'.$field->id, $update)->assertRedirect();
+        $field = DB::table('field_definitions')->where('id', $field->id)->first();
+        self::assertSame('Updated reference', $field->label);
+
+        $second = DB::table('field_definitions')->insertGetId($this->fieldPayload([
+            'scope' => 'order',
+            'key' => 'second',
+            'label' => 'Second',
+            'required' => false,
+            'sort_order' => 5,
+        ]) + ['created_at' => now(), 'updated_at' => now()]);
+        $this->post('/settings/order-fields/'.$field->id.'/move/up')->assertRedirect();
+
+        $this->delete('/settings/order-fields/'.$second)->assertRedirect();
+        $this->assertDatabaseMissing('field_definitions', ['id' => $second]);
+
+        $customerId = DB::table('customers')->insertGetId([
+            'code' => 'CUS-ORDER-FIELD',
+            'name' => 'Field Customer',
+            'active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $orderId = DB::table('orders')->insertGetId([
+            'number' => 'ORD-FIELD',
+            'customer_id' => $customerId,
+            'ordered_at' => now(),
+            'status' => 'Pending',
+            'total' => '10.00',
+            'custom_fields' => json_encode(['reference' => 'OLD-1']),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->post('/settings/order-fields/'.$field->id.'/toggle')->assertRedirect();
+        $this->delete('/settings/order-fields/'.$field->id)->assertRedirect();
+        $this->assertDatabaseHas('field_definitions', ['id' => $field->id, 'is_active' => 0]);
+        self::assertSame('OLD-1', json_decode(DB::table('orders')->where('id', $orderId)->value('custom_fields'), true)['reference']);
+    }
+
+    public function test_manager_cannot_open_or_change_field_settings(): void
+    {
+        $manager = User::factory()->create(['role' => 'Manager']);
+        $this->actingAs($manager);
+        $this->get('/?page_name=settings')->assertForbidden();
+        $this->post('/settings/order-fields', $this->fieldPayload())->assertForbidden();
+    }
+
     public function test_core_order_and_item_fields_are_saved_and_money_is_preserved(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'Administrator / Owner']));

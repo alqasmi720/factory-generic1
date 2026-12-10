@@ -301,6 +301,10 @@
                                         <tr>
                                             <td>
                                                 <strong>{{ $item->description }}</strong>
+                                                @php($itemValues = json_decode($item->custom_fields ?: '[]', true) ?: [])
+                                                @foreach($itemValues as $itemKey => $itemValue)
+                                                    <div class="detail">{{ $itemKey }}: {{ is_array($itemValue) ? implode(', ', $itemValue) : $itemValue }}</div>
+                                                @endforeach
                                             </td>
                                             <td class="num">{{ number_format($item->quantity) }}</td>
                                             <td class="num">{{ isset($item->unit_price) ? number_format((float) $item->unit_price, 0) : '—' }}</td>

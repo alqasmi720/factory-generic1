@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
+use App\Services\OrderFieldService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -113,7 +114,7 @@ class SettingsController extends Controller
 
     public function prepareWorkspace(Request $request, string $page, array $data): array
     {
-        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); $data['fieldDefinitions']=DB::table('field_definitions')->orderBy('scope')->orderBy('sort_order')->get(); }
+        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); $data['fieldDefinitions']=DB::table('field_definitions')->orderBy('scope')->orderBy('sort_order')->get(); $data['coreFieldDefinitions']=app(OrderFieldService::class)->coreDefinitions(); }
         return $data;
     }
 }

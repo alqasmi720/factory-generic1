@@ -15,6 +15,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $coreDefaults = app(\App\Services\OrderFieldService::class)->coreDefaults();
+        foreach ($coreDefaults as $field) {
+            DB::table('order_core_field_settings')->updateOrInsert(
+                ['key' => $field['key']],
+                $field + ['created_at' => now(), 'updated_at' => now()]
+            );
+        }
         if (DB::table('field_definitions')->where('key', 'notes')->doesntExist()) {
             DB::table('field_definitions')->insert([
                 'scope' => 'order_item', 'key' => 'notes', 'label' => 'Notes', 'type' => 'text',

@@ -154,12 +154,14 @@ class OrderController extends Controller
             $data['customersList'] = DB::table('customers')->where('active', true)->orderBy('name')->get();
             $data['orderReceivables'] = DB::table('customers')->sum('opening_balance') + DB::table('orders')->whereNotIn('status', ['Cancelled'])->sum('total') - DB::table('customer_payments')->whereNull('voided_at')->sum('amount');
             $data['periodPayments'] = DB::table('customer_payments')->whereNull('voided_at')->when($request->from, fn ($q, $d) => $q->whereDate('paid_at', '>=', $d))->when($request->to, fn ($q, $d) => $q->whereDate('paid_at', '<=', $d))->sum('amount');
+            $data['listFields'] = DB::table('field_definitions')->where('scope', 'order')->where('is_active', true)->where('show_on_list', true)->orderBy('sort_order')->get();
         }
         if (in_array($page, ['new-order', 'edit-order'], true)) {
             $data['customersList'] = DB::table('customers')->where('active', true)->orderBy('name')->get();
             $data['installmentPlans'] = DB::table('installment_plans')->where('active', true)->orderBy('duration')->get();
             $data['orderFields'] = app(OrderFieldService::class)->definitions('order');
             $data['itemFields'] = app(OrderFieldService::class)->definitions('order_item');
+            $data['coreFields'] = collect(app(OrderFieldService::class)->coreDefinitions())->keyBy('key');
             $data['editing'] = $page === 'edit-order';
             $data['selectedCustomer'] = $request->customer_id;
             if ($data['editing']) {
@@ -176,6 +178,7 @@ class OrderController extends Controller
             $data['paid'] = DB::table('customer_payment_allocations')->join('customer_payments', 'customer_payments.id', '=', 'customer_payment_allocations.customer_payment_id')->where('customer_payment_allocations.order_id', $request->id)->whereNull('customer_payments.voided_at')->sum('customer_payment_allocations.amount');
             $data['orderFields'] = DB::table('field_definitions')->where('scope', 'order')->where('is_active', true)->where('show_on_form', true)->orderBy('sort_order')->get();
             $data['itemFields'] = DB::table('field_definitions')->where('scope', 'order_item')->where('is_active', true)->where('show_on_form', true)->orderBy('sort_order')->get();
+            $data['coreFields'] = collect(app(OrderFieldService::class)->coreDefinitions())->keyBy('key');
             if (DB::table('order_installment_terms')->where('order_id', $request->id)->exists()) {
                 $rows = DB::table('order_installment_schedules')->where('order_id', $request->id)->orderBy('due_date')->orderBy('number')->get()->map(fn ($row) => (array) $row)->all();
                 $data['installmentSchedule'] = app(InstallmentScheduleService::class)->applyPayments($rows, (string) $data['paid']);

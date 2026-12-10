@@ -62,6 +62,7 @@
                     <th>Order</th>
                     <th>Customer</th>
                     <th>Date</th>
+                    @foreach($listFields as $field)<th>{{ $field->label }}</th>@endforeach
                     @if(auth()->user()->role!=='Operational Staff')
                         <th>Total</th>
                         <th>Paid</th>
@@ -81,6 +82,10 @@
                         <td><a href="/?page_name=order&id={{$r->id}}">{{$r->number}}</a></td>
                         <td class="fw-bold" style="background: linear-gradient(90deg, #ff758c 0%, #ff1e56 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">{{$r->customer}}</td>
                         <td>{{\Carbon\Carbon::parse($r->ordered_at)->format('d M Y')}}</td>
+                        @php($orderValues = json_decode($r->custom_fields ?: '[]', true) ?: [])
+                        @foreach($listFields as $field)
+                            <td>{{ array_key_exists($field->key, $orderValues) ? (is_array($orderValues[$field->key]) ? implode(', ', $orderValues[$field->key]) : $orderValues[$field->key]) : '—' }}</td>
+                        @endforeach
                         @if(auth()->user()->role!=='Operational Staff')
                             <td>{{ $currencyCode }} {{number_format((float)$r->total,2)}}</td>
                             <td>{{ $currencyCode }} {{number_format((float)$paid,2)}}</td>
@@ -101,7 +106,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{auth()->user()->role!=='Operational Staff'?8:4}}">
+                        <td colspan="{{(auth()->user()->role!=='Operational Staff'?8:4)+count($listFields)}}">
                             <x-soft.empty icon="bi-inbox" title="No orders found" message="No orders match these filters." />
                         </td>
                     </tr>

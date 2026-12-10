@@ -71,8 +71,11 @@ Route::middleware('auth')->group(function(){
     Route::post('/settings/company/logo',[SettingsController::class,'saveLogo'])->middleware('role:Administrator / Owner')->name('settings.company.logo');
     Route::delete('/settings/company/logo',[SettingsController::class,'removeLogo'])->middleware('role:Administrator / Owner')->name('settings.company.logo.remove');
     Route::post('/settings/order-fields', [FieldDefinitionController::class, 'save'])->middleware('role:Administrator / Owner')->name('settings.order-fields.save');
+    Route::post('/settings/order-fields/{id}', [FieldDefinitionController::class, 'update'])->middleware('role:Administrator / Owner')->name('settings.order-fields.update');
+    Route::delete('/settings/order-fields/{id}', [FieldDefinitionController::class, 'delete'])->middleware('role:Administrator / Owner')->name('settings.order-fields.delete');
     Route::post('/settings/order-fields/{id}/toggle', [FieldDefinitionController::class, 'toggle'])->middleware('role:Administrator / Owner')->name('settings.order-fields.toggle');
     Route::post('/settings/order-fields/{id}/move/{direction}', [FieldDefinitionController::class, 'move'])->middleware('role:Administrator / Owner')->name('settings.order-fields.move');
+    Route::post('/settings/order-core-fields', [FieldDefinitionController::class, 'saveCore'])->middleware('role:Administrator / Owner')->name('settings.order-core-fields.save');
     Route::post('/installment-plans', [InstallmentController::class, 'savePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.save');
     Route::post('/installment-plans/{id}/toggle', [InstallmentController::class, 'togglePlan'])->middleware('role:Administrator / Owner')->name('installment-plans.toggle');
     Route::get('/installments/preview', [InstallmentController::class, 'preview'])->middleware('role:Administrator / Owner,Manager,Accounts Staff')->name('installments.preview');

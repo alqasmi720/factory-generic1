@@ -37,7 +37,17 @@ class DocumentController extends Controller
     {
         $customer=DB::table('customers')->where('id',$id)->first() ?? abort(404);
         $from=$request->date('from')?->startOfDay(); $to=$request->date('to')?->endOfDay();
-        $charges=DB::table('orders')->where('customer_id',$id)->whereNotIn('status',['Cancelled'])->get()->map(fn($r)=>(object)['date'=>$r->ordered_at,'reference'=>$r->number,'description'=>'Order charge','debit'=>(string)$r->total,'credit'=>'0.00']);
+        $statementFields = DB::table('field_definitions')->where('scope','order')->where('is_active',true)->where('show_in_statements',true)->orderBy('sort_order')->get();
+        $charges=DB::table('orders')->where('customer_id',$id)->whereNotIn('status',['Cancelled'])->get()->map(function($r) use ($statementFields) {
+            $values = json_decode($r->custom_fields ?: '[]', true) ?: [];
+            $details = [];
+            foreach ($statementFields as $field) {
+                if (array_key_exists($field->key, $values) && $values[$field->key] !== '') {
+                    $details[] = $field->label . ': ' . (is_array($values[$field->key]) ? implode(', ', $values[$field->key]) : $values[$field->key]);
+                }
+            }
+            return (object)['date'=>$r->ordered_at,'reference'=>$r->number,'description'=>implode(' · ', array_merge(['Order charge'], $details)),'debit'=>(string)$r->total,'credit'=>'0.00'];
+        });
         $payments=DB::table('customer_payments')->where('customer_id',$id)->whereNull('voided_at')->get()->map(fn($r)=>(object)['date'=>$r->paid_at,'reference'=>$r->number,'description'=>'Payment · '.$r->method,'debit'=>'0.00','credit'=>(string)$r->amount]);
         [$entries,$opening]=$this->statementPeriod($charges->concat($payments),$customer->opening_balance,$from,$to);
         return view('documents.statement', ['party'=>$customer,'type'=>'Customer statement','entries'=>$entries,'opening'=>$opening,'from'=>$from,'to'=>$to]);
