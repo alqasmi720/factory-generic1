@@ -43,7 +43,7 @@ class EmployeeManagementTest extends TestCase
             'status' => 'active',
             'pay_type' => 'monthly',
             'pay_amount' => '45000.00',
-            'notes' => 'Experienced corrugated box folding technician',
+            'notes' => 'Experienced operations technician',
         ]);
 
         $employee = Employee::where('name', 'Muhammad Imran')->first();
@@ -163,7 +163,7 @@ class EmployeeManagementTest extends TestCase
         // Add department
         $this->post('/departments', [
             'name' => 'Die Cutting & Slitting',
-            'description' => 'Heavy machine rotary die cutting unit',
+            'description' => 'Heavy machine operations',
         ])->assertRedirect('/?page_name=departments');
 
         $dept = Department::where('name', 'Die Cutting & Slitting')->first();

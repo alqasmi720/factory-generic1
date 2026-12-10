@@ -1,7 +1,7 @@
 <div class="heading">
     <div>
         <h1>{{ $record->name }}</h1>
-        <p><span class="pill">{{ $record->product_code }}</span> · {{ $record->productType?->name ?? 'Uncategorized' }}</p>
+        <p><span class="pill">{{ $record->product_code }}</span></p>
     </div>
     <div class="quick">
         <span class="status {{ $record->active ? 'Delivered' : 'Cancelled' }}">
@@ -35,10 +35,6 @@
                 <div class="detail-value">{{ $record->name }}</div>
             </div>
             <div class="mb-3">
-                <span class="detail-label">Category</span>
-                <div class="detail-value">{{ $record->productType?->name ?? 'Uncategorized' }}</div>
-            </div>
-            <div class="mb-3">
                 <span class="detail-label">Description</span>
                 <div class="detail-value fw-normal text-secondary">{{ $record->description ?: 'No description provided.' }}</div>
             </div>
@@ -56,51 +52,9 @@
     </div>
 
     <div class="col-xl-8">
-        <div class="card">
-            <div class="card-head">
-                <div>
-                    <h2 class="section-title">Order links</h2>
-                    <p class="section-sub">Catalog items are reusable references; order lines keep their own descriptions.</p>
-                </div>
-            </div>
-            <div class="table-wrap">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Customer</th>
-                            <th>Date</th>
-                            <th>Qty</th>
-                            @if(auth()->user()->role !== 'Operational Staff')
-                                <th>Unit Price</th>
-                                <th>Line Total</th>
-                            @endif
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($orderHistory as $oh)
-                            <tr>
-                                <td><a href="/?page_name=order&id={{ $oh->order_id }}">{{ $oh->order_number }}</a></td>
-                                <td>{{ $oh->customer_name }}</td>
-                                <td>{{ \Carbon\Carbon::parse($oh->ordered_at)->format('d M Y') }}</td>
-                                <td>{{ number_format($oh->quantity) }} {{ $oh->unit }}</td>
-                                @if(auth()->user()->role !== 'Operational Staff')
-                                    <td>{{ $currencyCode }} {{ number_format($oh->unit_price, 2) }}</td>
-                                    <td><strong>{{ $currencyCode }} {{ number_format($oh->line_total, 2) }}</strong></td>
-                                @endif
-                                <td><span class="status {{ Str::slug($oh->status) }}">{{ $oh->status }}</span></td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7">
-                                    <x-soft.empty icon="bi-receipt" title="No orders yet" message="No customer orders have used this product yet." />
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+        <div class="card p-4">
+            <h2 class="section-title mb-2">Catalog usage</h2>
+            <p class="section-sub">Catalog entries are managed independently from customer order items.</p>
         </div>
     </div>
 </div>

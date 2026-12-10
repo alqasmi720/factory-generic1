@@ -18,7 +18,7 @@ This document describes features found in the current source code. It is an impl
 
 ## Customer orders
 
-- Create orders for an active customer, with expected date, notes, and one or more product lines. Lines capture product type, optional paper grade and dimensions, unit, quantity, manually entered unit price, and notes.
+- Create orders for an active customer with one or more item lines. Lines capture description, quantity, manually entered unit price, line total, and configurable custom fields.
 - The server calculates line totals and the order total with two-decimal decimal arithmetic. Client-side JavaScript previews line and order totals. Numbered orders use a yearly sequence (`ORD-YYYY-######`).
 - View order details, items, current status, delivery status, payment allocations, and outstanding balance.
 - Edit order details only while status is `Pending`. The revised total cannot fall below payments already allocated to the order.
@@ -78,7 +78,7 @@ This document describes features found in the current source code. It is an impl
 ## Scope limits and unfinished business rules
 
 - No inventory, stock movement, material consumption, purchase line items, or expense management UI.
-- Order pricing is manual. Product dimensions and paper grade are captured as descriptive fields; there is no verified factory pricing formula, unit conversion, paper rate, wastage, discount, or tax calculation.
+- Order pricing is manual. The default line total is quantity multiplied by unit price. Configurable pricing rules are not yet implemented.
 - No payment refunds or compensating cash entries. Voiding retains history, but cancellation treatment for advances needs a confirmed business policy.
 - No cheque clearance workflow, configurable fine-grained permissions, password reset, or MFA.
 - Purchases have one description and total per record. Reports do not provide profit or cash-flow results, and statements are party-level operational statements rather than a complete accounting ledger.

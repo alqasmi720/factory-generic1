@@ -27,7 +27,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Description *</label>
-                        <input class="form-control" name="description" value="{{old('description')}}" maxlength="180" placeholder="Paper stock, packaging materials, etc." required>
+                        <input class="form-control" name="description" value="{{old('description')}}" maxlength="180" placeholder="Purchase description" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Total amount ({{ $currencyCode }}) *</label>

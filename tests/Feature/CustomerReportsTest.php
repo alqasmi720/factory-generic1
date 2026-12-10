@@ -115,12 +115,7 @@ class CustomerReportsTest extends TestCase
         $orderId = $this->order($customer, 'ORD-PRINT', '2026-05-10 09:00:00', 100);
         DB::table('order_items')->insert([
             'order_id' => $orderId,
-            'product_type' => 'Corrugated carton',
-            'product_name' => 'Shipping carton',
-            'length' => 20,
-            'width' => 15,
-            'height' => 10,
-            'unit' => 'cm',
+            'description' => 'General item',
             'quantity' => 2,
             'unit_price' => 50,
             'line_total' => 100,
@@ -134,12 +129,11 @@ class CustomerReportsTest extends TestCase
                 'from' => '2026-05-01', 'to' => '2026-05-31', 'show_items' => 1,
             ]))
             ->assertOk()
-            ->assertSee('Shipping carton')
-            ->assertSee('20');
+            ->assertSee('General item');
 
         $this->report(['customer_id' => $customer, 'show_items' => 1])
             ->assertOk()
-            ->assertSee('Shipping carton')
+            ->assertSee('General item')
             ->assertSee('Qty 2');
     }
 }

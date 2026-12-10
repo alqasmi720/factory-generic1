@@ -5,9 +5,6 @@
     </div>
     <div class="quick">
         @if(in_array(auth()->user()->role, ['Administrator / Owner', 'Manager']))
-                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#productTypesModal">
-                <i class="bi bi-tags"></i>Categories
-            </button>
             <a href="/?page_name=new-product" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i>Add Product
             </a>
@@ -34,15 +31,6 @@
             <label class="form-label">Search</label>
             <input class="form-control" name="search" value="{{ request('search') }}" placeholder="Code, name, description...">
         </div>
-        <div class="col-lg-2">
-            <label class="form-label">Category</label>
-            <select class="form-select" name="product_type_id" onchange="this.form.submit()">
-                <option value="">All categories</option>
-                @foreach($productTypes as $pt)
-                    <option value="{{ $pt->id }}" @selected(request('product_type_id') == $pt->id)>{{ $pt->name }}</option>
-                @endforeach
-            </select>
-        </div>
         <div class="col-lg-1">
             <label class="form-label">Status</label>
             <select class="form-select" name="status" onchange="this.form.submit()">
@@ -53,7 +41,7 @@
         </div>
         <div class="col-lg-2 d-flex gap-2">
             <button class="btn btn-outline-secondary flex-grow-1">Filter</button>
-            @if(request('search') || request('product_type_id') || (request('status') && request('status') !== 'all'))
+            @if(request('search') || (request('status') && request('status') !== 'all'))
                 <a href="/?page_name=products" class="btn btn-light">Reset</a>
             @endif
         </div>
@@ -65,7 +53,6 @@
                 <tr>
                     <th>Code</th>
                     <th>Product Name</th>
-                    <th>Category</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -80,7 +67,6 @@
                                 <small class="d-block text-secondary text-truncate" style="max-width: 260px;">{{ $p->description }}</small>
                             @endif
                         </td>
-                        <td>{{ $p->productType?->name ?? '—' }}</td>
                         <td>
                             <span class="status {{ $p->active ? 'Delivered' : 'Cancelled' }}">
                                 {{ $p->active ? 'Active' : 'Inactive' }}
@@ -103,7 +89,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5">
+                        <td colspan="4">
                             <x-soft.empty icon="bi-box-seam" title="No products found" message="Add your first product to get started." />
                         </td>
                     </tr>
@@ -115,60 +101,3 @@
 </div>
 
 @if(in_array(auth()->user()->role, ['Administrator / Owner', 'Manager']))
-<div class="modal fade" id="productTypesModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Manage Product Types</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form method="post" action="/product-types" class="row g-2 mb-4 align-items-end">
-                    @csrf
-                    <div class="col-md-9">
-                        <label class="form-label">New Product Type Name *</label>
-                        <input type="text" name="name" class="form-control" required maxlength="120" placeholder="e.g. Shopping Bag, Carton Box">
-                    </div>
-                    <div class="col-md-3">
-                        <button type="submit" class="btn btn-primary w-100">Add Type</button>
-                    </div>
-                </form>
-
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Product Type</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($productTypes as $pt)
-                                <tr>
-                                    <td><strong>{{ $pt->name }}</strong></td>
-                                    <td>
-                                        <span class="status {{ $pt->active ? 'Delivered' : 'Cancelled' }}">
-                                            {{ $pt->active ? 'Active' : 'Inactive' }}
-                                        </span>
-                                    </td>
-                                    <td class="text-end">
-                                        <form method="post" action="/product-types/{{ $pt->id }}/toggle-status" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                {{ $pt->active ? 'Deactivate' : 'Activate' }}
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="3" class="text-secondary text-center py-3">No product types yet.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endif

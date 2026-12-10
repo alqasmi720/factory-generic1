@@ -130,7 +130,7 @@ class AuditAndSecurityTest extends TestCase
 
         $customerId = DB::table('customers')->insertGetId([
             'code' => 'CUS-0001',
-            'name' => 'Alpha Cartons',
+            'name' => 'Alpha Customer',
             'opening_balance' => '100.00',
             'active' => true,
             'created_at' => now(),
@@ -144,7 +144,7 @@ class AuditAndSecurityTest extends TestCase
             'payment_method' => 'Bank Transfer',
             'payment_reference' => 'TXN-7788',
             'items' => [
-                ['product_type' => 'Carton', 'unit' => 'pcs', 'quantity' => 5, 'unit_price' => '100.00'],
+                ['description' => 'General item', 'quantity' => 5, 'unit_price' => '100.00'],
             ],
         ])->assertRedirect();
 

@@ -1,4 +1,4 @@
-# Foldline Factory Management
+# Generic Business Management
 
 Laravel 12 / PHP 8.2 application using Blade, Bootstrap 5, vanilla JavaScript, and MySQL or MariaDB. The current project also supports SQLite for local development and automated tests.
 
@@ -23,7 +23,7 @@ Run `php artisan test`. The test suite uses the isolated in-memory SQLite connec
 - Customer and supplier payments have relational allocation tables. Payments can be left unallocated or split across multiple open orders or purchases. Server validation checks remaining payment and document balances.
 - Authorized staff can void a payment with a reason. Original rows and allocations remain stored; voided payments are excluded from balances and the action is audited. Refunds and compensating cash entries are not implemented.
 - Owner-only CSV preview/commit imports contacts and non-negative opening balances, reports row errors, skips existing duplicates, and audits imported rows. Opening balances represent current starting receivable/payable amounts; the import does not create historical transactions.
-- Pricing formula, units/conversions, paper grades/rates, wastage, discounts, tax, cheque clearance, refunds, and cancellation treatment for advances require the factory's confirmed rules. No formula or tax calculation is claimed as verified.
+- Configurable pricing, units/conversions, discounts, tax, cheque clearance, refunds, and cancellation treatment for advances require confirmed business rules. No formula or tax calculation is claimed as verified.
 - The app has staff login throttling and role gates for owner, manager, accounts, and operational staff. Owner-only account provisioning and business settings are included. Fine-grained configurable permissions, password reset, and MFA need completion.
 - Invoices, receipts, and customer/supplier statements are available as print-friendly HTML and server-generated A4 PDF files using Dompdf. PDF response generation is covered by feature tests; visual page rendering could not be checked in the current environment because no PDF renderer is installed.
 - Purchases have one description and total per record. Purchase itemization, inventory, expense screens, refunds, and comprehensive period statements are not implemented. No profit or cash-flow result is calculated.

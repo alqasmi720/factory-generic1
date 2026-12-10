@@ -40,16 +40,18 @@ class ReportWorkbookExport implements WithMultipleSheets
             if (!empty($this->filters['show_items'])) {
                 $sheets[] = new QueryReportSheet(
                     $this->reports->customerItemsExportQuery($this->filters), 'Items', "Items for: {$customerName}", $subtitle,
-                    ['Order no.', 'Order date', 'Product', 'Details', 'Quantity', 'Rate', 'Amount'],
+                    ['Order no.', 'Order date', 'Item', 'Details', 'Quantity', 'Rate', 'Amount'],
                     [
                         'order_number', 'ordered_at',
-                        fn ($row) => $row->product_name ?: $row->product_type,
+                        'description',
                         fn ($row) => collect([
-                            $row->paper_type, $row->paper_grade,
-                            ($row->length || $row->width || $row->height) ? "L {$row->length} × W {$row->width} × H {$row->height} {$row->unit}" : null,
-                            ($row->nali !== null || $row->kat !== null) ? "Nali: {$row->nali}; Kat: {$row->kat}" : null,
-                            $row->notes,
-                        ])->filter()->implode(' · '),
+                            $row->custom_fields ? json_decode($row->custom_fields, true) : null,
+                        ])->filter()->flatMap(function ($values) {
+                            if (!is_array($values)) return [$values];
+                            return collect($values)->map(fn ($value, $key) => is_array($value)
+                                ? $key . ': ' . implode(', ', $value)
+                                : $key . ': ' . $value);
+                        })->implode(' · '),
                         'quantity', 'unit_price', 'line_total',
                     ],
                     ['ordered_at'], ['F', 'G'], ['E'], ['E', 'G'],

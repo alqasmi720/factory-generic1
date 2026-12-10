@@ -25,13 +25,9 @@ class DatabaseSeeder extends Seeder
             ]);
         }
         $defaultDepts = [
-            ['name' => 'Production', 'description' => 'Manufacturing and assembly line operations'],
-            ['name' => 'Packaging', 'description' => 'Box folding, bundling, and packaging'],
-            ['name' => 'Warehouse', 'description' => 'Raw material storage and finished goods logistics'],
-            ['name' => 'Maintenance', 'description' => 'Machinery upkeep and technical repairs'],
-            ['name' => 'Administration', 'description' => 'Plant management and operations oversight'],
-            ['name' => 'Accounts', 'description' => 'Financial tracking, billing, and payroll'],
-            ['name' => 'Security', 'description' => 'Facility protection and gate control'],
+            ['name' => 'Operations', 'description' => 'Day-to-day operations'],
+            ['name' => 'Administration', 'description' => 'Administration and management'],
+            ['name' => 'Accounts', 'description' => 'Financial tracking and payroll'],
         ];
         foreach ($defaultDepts as $dept) {
             DB::table('departments')->updateOrInsert(['name' => $dept['name']], $dept + ['created_at' => now(), 'updated_at' => now()]);
@@ -49,30 +45,13 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $defaultProductTypes = [
-            'Shopping Bag',
-            'Paper Bag',
-            'Box',
-            'Carton Box',
-            'Envelope',
-            'Printed Sheet',
-            'Packaging',
-            'Other',
-        ];
-        foreach ($defaultProductTypes as $typeName) {
-            DB::table('product_types')->updateOrInsert(
-                ['name' => $typeName],
-                ['active' => true, 'created_at' => now(), 'updated_at' => now()]
-            );
-        }
-
         if (DB::table('customers')->exists() || DB::table('suppliers')->exists()) return;
         DB::table('customers')->insert([
-            ['code'=>'CUS-0001','name'=>'Northstar Packaging','business_name'=>'Northstar Foods','phone'=>'0300 1234567','address'=>'Lahore','active'=>true,'created_at'=>now(),'updated_at'=>now()],
-            ['code'=>'CUS-0002','name'=>'Crescent Traders','business_name'=>'Crescent Retail','phone'=>'0301 9876543','address'=>'Gujranwala','active'=>true,'created_at'=>now(),'updated_at'=>now()],
+            ['code'=>'CUS-0001','name'=>'Example Customer','business_name'=>'Example Customer Business','phone'=>'0000 0000000','address'=>'Example address','active'=>true,'created_at'=>now(),'updated_at'=>now()],
+            ['code'=>'CUS-0002','name'=>'Sample Customer','business_name'=>'Sample Customer Business','phone'=>'0000 0000001','address'=>'Sample address','active'=>true,'created_at'=>now(),'updated_at'=>now()],
         ]);
         DB::table('suppliers')->insert([
-            ['code'=>'SUP-0001','name'=>'Pak Paper Mills','business_name'=>'Pak Paper Mills','phone'=>'042 5550123','address'=>'Sheikhupura','active'=>true,'created_at'=>now(),'updated_at'=>now()],
+            ['code'=>'SUP-0001','name'=>'Example Supplier','business_name'=>'Example Supplier Business','phone'=>'0000 0000002','address'=>'Example supplier address','active'=>true,'created_at'=>now(),'updated_at'=>now()],
         ]);
     }
 }

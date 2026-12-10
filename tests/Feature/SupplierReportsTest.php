@@ -72,13 +72,13 @@ class SupplierReportsTest extends TestCase
     public function test_single_supplier_report_shows_purchase_description_and_totals(): void
     {
         $first = $this->supplier('Paper Traders');
-        $second = $this->supplier('Box Supply');
+        $second = $this->supplier('Second Supplier');
         $this->purchase($first, 'PUR-A', '2026-05-10 10:00:00', 90);
         $this->purchase($second, 'PUR-B', '2026-05-11 10:00:00', 60);
 
         $this->report(['supplier_id' => $first])->assertOk()
             ->assertSee('PUR-A')->assertSee('Packaging paper stock')
-            ->assertDontSee('<td>Box Supply</td>', false)
+            ->assertDontSee('<td>Second Supplier</td>', false)
             ->assertDontSee('PUR-B');
     }
 

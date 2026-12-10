@@ -22,7 +22,7 @@ class ReportExcelExportTest extends TestCase
         DB::table('customer_payment_allocations')->insert(['customer_payment_id'=>$customerPayment,'order_id'=>$order,'amount'=>25,'created_at'=>now(),'updated_at'=>now()]);
         $supplierPayment = DB::table('supplier_payments')->insertGetId(['supplier_id'=>$supplier,'purchase_id'=>$purchase,'paid_at'=>'2026-02-02 09:00:00','amount'=>30,'method'=>'Cash','created_at'=>now(),'updated_at'=>now()]);
         DB::table('supplier_payment_allocations')->insert(['supplier_payment_id'=>$supplierPayment,'purchase_id'=>$purchase,'amount'=>30,'created_at'=>now(),'updated_at'=>now()]);
-        DB::table('order_items')->insert(['order_id'=>$order,'product_type'=>'Carton','product_name'=>'Shipping carton','length'=>20,'width'=>15,'height'=>10,'unit'=>'cm','quantity'=>2,'unit_price'=>50,'line_total'=>100,'created_at'=>now(),'updated_at'=>now()]);
+        DB::table('order_items')->insert(['order_id'=>$order,'description'=>'General item','custom_fields'=>'[]','quantity'=>2,'unit_price'=>50,'line_total'=>100,'created_at'=>now(),'updated_at'=>now()]);
 
         return compact('customer', 'supplier', 'order', 'purchase');
     }
@@ -81,7 +81,7 @@ class ReportExcelExportTest extends TestCase
     {
         $data = $this->setUpReportData();
         $this->actingAs(User::factory()->create(['role'=>'Administrator / Owner']))
-            ->get('/?page_name=reports&report_type=customers&customer_id='.$data['customer'].'&period=custom&from=2026-01-01&to=2026-01-31&show_items=1')->assertOk()->assertSee('Shipping carton');
+            ->get('/?page_name=reports&report_type=customers&customer_id='.$data['customer'].'&period=custom&from=2026-01-01&to=2026-01-31&show_items=1')->assertOk()->assertSee('General item');
         [$book] = $this->download(['report_type'=>'customers','customer_id'=>$data['customer'],'show_items'=>1]);
         $this->assertSame(['Statement','Items'], $book->getSheetNames());
         $statement = $book->getSheetByName('Statement');
@@ -89,7 +89,7 @@ class ReportExcelExportTest extends TestCase
         $this->assertSame('ORD-XLS', $statement->getCell('B5')->getValue());
         $this->assertEquals(100, $statement->getCell('C5')->getValue());
         $this->assertEquals(25, $statement->getCell('D5')->getValue());
-        $this->assertSame('Shipping carton', $items->getCell('C5')->getValue());
+        $this->assertSame('General item', $items->getCell('C5')->getValue());
         $this->assertEquals(100, $items->getCell('G5')->getValue());
         [$withoutItems] = $this->download(['report_type'=>'customers','customer_id'=>$data['customer'],'show_items'=>0]);
         $this->assertSame(['Statement'], $withoutItems->getSheetNames());

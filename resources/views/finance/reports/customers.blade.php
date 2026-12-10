@@ -119,7 +119,7 @@
             <div class="st-logo">{{ collect(preg_split('/\s+/', trim($companyName)))->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('') ?: 'CO' }}</div>
             <div>
                 <div class="st-coname">{{ $companyName }}</div>
-                <div class="st-cotag">Deal in corrugated cartons &amp; sheets</div>
+                <div class="st-cotag">Business statement</div>
             </div>
         </div>
         <div class="st-doc">
