@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Staff sign in · FactoryOS</title>
+    <title>Staff sign in · {{ $companyName }}</title>
     <link href="{{ parse_url(asset('css/fonts.css'), PHP_URL_PATH) }}" rel="stylesheet">
     <link href="{{ parse_url(asset('vendor/bootstrap/css/bootstrap.min.css'), PHP_URL_PATH) }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ parse_url(asset('vendor/bootstrap-icons/font/bootstrap-icons.min.css'), PHP_URL_PATH) }}">
@@ -58,7 +58,7 @@
     <main class="login{{ $errors->any() ? ' has-validation-errors' : '' }}">
         <div class="mark mb-3"><i class="bi bi-buildings"></i></div>
         <h1 class="mb-1">Staff sign in</h1>
-        <p class="mb-4">Use your FactoryOS staff account to continue.</p>
+        <p class="mb-4">Use your {{ $companyName }} staff account to continue.</p>
         <form method="post" action="{{route('login.submit')}}">
             @csrf
             <div class="mb-3">

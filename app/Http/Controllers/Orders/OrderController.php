@@ -174,6 +174,8 @@ class OrderController extends Controller
             $data['items'] = DB::table('order_items')->where('order_id', $request->id)->get();
             $data['payments'] = DB::table('customer_payments')->join('customer_payment_allocations', 'customer_payment_allocations.customer_payment_id', '=', 'customer_payments.id')->where('customer_payment_allocations.order_id', $request->id)->whereNull('customer_payments.voided_at')->select('customer_payments.*', 'customer_payment_allocations.amount as allocated_amount')->latest('paid_at')->get();
             $data['paid'] = DB::table('customer_payment_allocations')->join('customer_payments', 'customer_payments.id', '=', 'customer_payment_allocations.customer_payment_id')->where('customer_payment_allocations.order_id', $request->id)->whereNull('customer_payments.voided_at')->sum('customer_payment_allocations.amount');
+            $data['orderFields'] = DB::table('field_definitions')->where('scope', 'order')->where('is_active', true)->where('show_on_form', true)->orderBy('sort_order')->get();
+            $data['itemFields'] = DB::table('field_definitions')->where('scope', 'order_item')->where('is_active', true)->where('show_on_form', true)->orderBy('sort_order')->get();
             if (DB::table('order_installment_terms')->where('order_id', $request->id)->exists()) {
                 $rows = DB::table('order_installment_schedules')->where('order_id', $request->id)->orderBy('due_date')->orderBy('number')->get()->map(fn ($row) => (array) $row)->all();
                 $data['installmentSchedule'] = app(InstallmentScheduleService::class)->applyPayments($rows, (string) $data['paid']);

@@ -1,7 +1,7 @@
 <div class="heading">
     <div>
         <h1>{{ $record->name }}</h1>
-        <p><span class="pill">{{ $record->product_code }}</span> · {{ $record->productType?->name ?? $record->product_type }}</p>
+        <p><span class="pill">{{ $record->product_code }}</span> · {{ $record->productType?->name ?? 'Uncategorized' }}</p>
     </div>
     <div class="quick">
         <span class="status {{ $record->active ? 'Delivered' : 'Cancelled' }}">
@@ -25,7 +25,7 @@
 <div class="row g-4 align-items-start">
     <div class="col-xl-4">
         <div class="card p-4">
-            <h2 class="section-title mb-3">Product Specifications</h2>
+            <h2 class="section-title mb-3">Catalog Details</h2>
             <div class="mb-3">
                 <span class="detail-label">Product Code / SKU</span>
                 <div class="detail-value">{{ $record->product_code }}</div>
@@ -35,16 +35,8 @@
                 <div class="detail-value">{{ $record->name }}</div>
             </div>
             <div class="mb-3">
-                <span class="detail-label">Product Type</span>
-                <div class="detail-value">{{ $record->productType?->name ?? $record->product_type }}</div>
-            </div>
-            <div class="mb-3">
-                <span class="detail-label">Paper Grade</span>
-                <div class="detail-value">{{ $record->paper_grade ?: '—' }}</div>
-            </div>
-            <div class="mb-3">
-                <span class="detail-label">Paper Type</span>
-                <div class="detail-value">{{ $record->paper_type ?: '—' }}</div>
+                <span class="detail-label">Category</span>
+                <div class="detail-value">{{ $record->productType?->name ?? 'Uncategorized' }}</div>
             </div>
             <div class="mb-3">
                 <span class="detail-label">Description</span>
@@ -67,8 +59,8 @@
         <div class="card">
             <div class="card-head">
                 <div>
-                    <h2 class="section-title">Customer Orders Using This Product</h2>
-                    <p class="section-sub">Recent order lines linked to this product master record</p>
+                    <h2 class="section-title">Order links</h2>
+                    <p class="section-sub">Catalog items are reusable references; order lines keep their own descriptions.</p>
                 </div>
             </div>
             <div class="table-wrap">
@@ -94,8 +86,8 @@
                                 <td>{{ \Carbon\Carbon::parse($oh->ordered_at)->format('d M Y') }}</td>
                                 <td>{{ number_format($oh->quantity) }} {{ $oh->unit }}</td>
                                 @if(auth()->user()->role !== 'Operational Staff')
-                                    <td>PKR {{ number_format($oh->unit_price, 2) }}</td>
-                                    <td><strong>PKR {{ number_format($oh->line_total, 2) }}</strong></td>
+                                    <td>{{ $currencyCode }} {{ number_format($oh->unit_price, 2) }}</td>
+                                    <td><strong>{{ $currencyCode }} {{ number_format($oh->line_total, 2) }}</strong></td>
                                 @endif
                                 <td><span class="status {{ Str::slug($oh->status) }}">{{ $oh->status }}</span></td>
                             </tr>

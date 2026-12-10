@@ -39,7 +39,7 @@
     <style>
         * { box-sizing: border-box; }
         :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --soft:#f6f7f9; --brand:#1f6f3a; --due:#b42318; }
-        body { margin:0; color:var(--ink); font:12px/1.45 'Segoe UI', Roboto, Arial, Helvetica, sans-serif; background:#eef1f5; }
+        body { margin:0; color:var(--ink); font:12px/1.45 "Plus Jakarta Sans", "Noto Nastaliq Urdu", "Noto Naskh Arabic", Tahoma, "Segoe UI", Arial, sans-serif; background:#eef1f5; }
 
         .toolbar { position:sticky; top:0; display:flex; justify-content:flex-end; gap:10px; padding:12px 20px; background:#fff; border-bottom:1px solid #d6dbe2; z-index:3; }
         .toolbar button, .toolbar a { border:0; border-radius:6px; padding:9px 14px; background:var(--ink); color:#fff; text-decoration:none; font:inherit; cursor:pointer; }
@@ -214,7 +214,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="hint">All amounts are in PKR.</p>
+            <p class="hint">All amounts are in {{ $currencyCode }}.</p>
 
         {{-- ============ ALL CUSTOMERS ============ --}}
         @elseif($isCustomerAll)
@@ -290,7 +290,7 @@
                         <div class="tot">{{ $money($order->total) }}</div>
                     </div>
 
-                    @if($filters['show_items'] || $payments->isNotEmpty() || !empty($order->notes))
+                    @if($filters['show_items'] || $payments->isNotEmpty())
                         <table>
                             @if($filters['show_items'])
                                 <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
@@ -298,22 +298,9 @@
                             <tbody>
                                 @if($filters['show_items'])
                                     @forelse($items as $item)
-                                        @php
-                                            $size = ($item->length || $item->width || $item->height)
-                                                ? ($item->length ?? '—') . ' × ' . ($item->width ?? '—') . ' × ' . ($item->height ?? '—') . ' ' . $item->unit
-                                                : null;
-                                            $nk = ($item->nali !== null || $item->kat !== null)
-                                                ? 'Nali (نالی): ' . $plain($item->nali) . ' · Kat (کاٹ): ' . $plain($item->kat)
-                                                : null;
-                                            $details = collect([
-                                                $item->product_name ? $item->product_type : null,
-                                                $item->paper_type, $item->paper_grade, $size, $nk, $item->notes,
-                                            ])->filter()->implode(' · ');
-                                        @endphp
                                         <tr>
                                             <td>
-                                                <strong class="urdu">{{ $item->product_name ?: $item->product_type }}</strong>
-                                                @if($details !== '')<div class="detail urdu">{{ $details }}</div>@endif
+                                                <strong>{{ $item->description }}</strong>
                                             </td>
                                             <td class="num">{{ number_format($item->quantity) }}</td>
                                             <td class="num">{{ isset($item->unit_price) ? number_format((float) $item->unit_price, 0) : '—' }}</td>
@@ -326,10 +313,6 @@
                                     @if($items->isNotEmpty() && abs($difference) >= 0.01)
                                         <tr class="adj"><td colspan="3">Other charges / discount</td><td class="num">{{ $money($difference) }}</td></tr>
                                     @endif
-                                @endif
-
-                                @if(!empty($order->notes))
-                                    <tr class="note"><td colspan="4">Note: {{ $order->notes }}</td></tr>
                                 @endif
 
                                 @foreach($payments as $payment)

@@ -515,7 +515,6 @@ body.dark-mode .text-dark { color: #F1F5F9 !important; }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    document.title = document.title.replace('Foldline', 'FactoryOS');
     const toggle = document.getElementById('themeToggle');
     const icon = toggle?.querySelector('i');
     const applyTheme = theme => {

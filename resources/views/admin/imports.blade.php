@@ -58,7 +58,7 @@
                         <td><strong>{{$row['data']['name']}}</strong></td>
                         <td>{{$row['data']['business_name']??'—'}}</td>
                         <td>{{$row['data']['phone']??'—'}}</td>
-                        <td>PKR {{number_format((float)($row['data']['opening_balance']??0),2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format((float)($row['data']['opening_balance']??0),2)}}</td>
                         <td><span class="status {{$row['duplicate']?'Pending':'Delivered'}}">{{$row['duplicate']?'Duplicate: will skip':'Ready to import'}}</span></td>
                     </tr>
                 @endforeach

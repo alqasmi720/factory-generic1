@@ -16,7 +16,6 @@ class DashboardController extends Controller
                 'activeOrders' => DB::table('orders')->whereIn('status', ['Pending','In Production','Ready for Delivery'])->count(),
                 'ready' => DB::table('orders')->where('status','Ready for Delivery')->count(),
                 'todayOrders' => DB::table('orders')->whereDate('ordered_at', today())->count(),
-                'scheduledDeliveries' => DB::table('orders')->whereNotIn('status',['Delivered','Cancelled'])->whereDate('expected_at','>=',today())->count(),
                 'todayUnitsOrdered' => DB::table('order_items')->join('orders','orders.id','=','order_items.order_id')->whereNotIn('orders.status',['Cancelled'])->whereDate('orders.ordered_at',today())->sum('order_items.quantity'),
                 'orderValue' => DB::table('orders')->whereNotIn('status',['Cancelled'])->sum('total'),
                 'pendingOrders' => DB::table('orders')->where('status','Pending')->count(),
@@ -37,15 +36,12 @@ class DashboardController extends Controller
                     ->whereNotIn('orders.status',['Cancelled'])
                     ->whereRaw('orders.total > (select coalesce(sum(a.amount),0) from customer_payment_allocations a join customer_payments p on p.id=a.customer_payment_id where a.order_id=orders.id and p.voided_at is null)')
                     ->orderBy('orders.ordered_at')->limit(4)->get(),
+                'overdueOrders' => collect(),
                 'pendingPurchaseInvoices' => DB::table('purchases')->join('suppliers','suppliers.id','=','purchases.supplier_id')
                     ->select('purchases.*','suppliers.name as party_name')
                     ->where('purchases.status','Open')
                     ->whereRaw('purchases.total > (select coalesce(sum(a.amount),0) from supplier_payment_allocations a join supplier_payments p on p.id=a.supplier_payment_id where a.purchase_id=purchases.id and p.voided_at is null)')
                     ->orderBy('purchases.purchased_at')->limit(4)->get(),
-                'overdueOrders' => DB::table('orders')->join('customers','customers.id','=','orders.customer_id')
-                    ->select('orders.*','customers.name as customer')
-                    ->whereNotIn('orders.status',['Delivered','Cancelled'])->whereDate('orders.expected_at','<',today())
-                    ->orderBy('orders.expected_at')->limit(4)->get(),
                 'orderStatusBreakdown' => DB::table('orders')->select('status',DB::raw('count(*) as count'))->groupBy('status')->get(),
             ];
             $chartPeriod = $request->query('chart_period','monthly');

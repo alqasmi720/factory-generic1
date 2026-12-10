@@ -24,10 +24,13 @@ class DocumentController extends Controller
         $items=DB::table('order_items')->where('order_id',$id)->get();
         $payments=DB::table('customer_payments')->join('customer_payment_allocations','customer_payment_allocations.customer_payment_id','=','customer_payments.id')->where('customer_payment_allocations.order_id',$id)->whereNull('customer_payments.voided_at')->select('customer_payments.*','customer_payment_allocations.amount as allocated_amount')->orderBy('paid_at')->get();
         $paid=$payments->sum('allocated_amount');
-        $settings=DB::table('business_settings')->whereIn('key',['factory_address','factory_phone'])->pluck('value','key');
+        $settings=DB::table('business_settings')->whereIn('key',['factory_name','factory_address','factory_phone'])->pluck('value','key');
+        $companyName=$settings['factory_name'] ?? config('app.name');
         $factoryAddress=$settings['factory_address'] ?? null;
         $factoryPhone=$settings['factory_phone'] ?? null;
-        return view('documents.invoice',compact('order','items','payments','paid','factoryAddress','factoryPhone','autoprint'));
+        $orderFields=DB::table('field_definitions')->where('scope','order')->where('is_active',true)->get();
+        $itemFields=DB::table('field_definitions')->where('scope','order_item')->where('is_active',true)->get();
+        return view('documents.invoice',compact('order','items','payments','paid','companyName','factoryAddress','factoryPhone','orderFields','itemFields','autoprint'));
     }
 
     public function customerStatement(int $id, Request $request)

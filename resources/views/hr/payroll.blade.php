@@ -15,16 +15,16 @@
 {{-- Payroll Summary KPIs --}}
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <x-soft.kpi label="This Week's Disbursements" :value="'PKR ' . number_format($currentWeekTotal, 0)" note="Cleared weekly payroll" icon="bi-wallet2" gradient="emerald" />
+        <x-soft.kpi label="This Week's Disbursements" :value="$currencyCode . ' ' . number_format($currentWeekTotal, 0)" note="Cleared weekly payroll" icon="bi-wallet2" gradient="emerald" />
     </div>
     <div class="col-6 col-md-3">
-        <x-soft.kpi label="This Month's Disbursements" :value="'PKR ' . number_format($currentMonthTotal, 0)" note="Cleared monthly payroll" icon="bi-cash-stack" gradient="info" />
+        <x-soft.kpi label="This Month's Disbursements" :value="$currencyCode . ' ' . number_format($currentMonthTotal, 0)" note="Cleared monthly payroll" icon="bi-cash-stack" gradient="info" />
     </div>
     <div class="col-6 col-md-3">
-        <x-soft.kpi label="Unpaid / Pending Salaries" :value="'PKR ' . number_format($pendingUnpaidTotal, 0)" note="Generated & awaiting payment" icon="bi-clock-history" gradient="amber" :valueClass="$pendingUnpaidTotal > 0 ? 'text-warning' : ''" />
+        <x-soft.kpi label="Unpaid / Pending Salaries" :value="$currencyCode . ' ' . number_format($pendingUnpaidTotal, 0)" note="Generated & awaiting payment" icon="bi-clock-history" gradient="amber" :valueClass="$pendingUnpaidTotal > 0 ? 'text-warning' : ''" />
     </div>
     <div class="col-6 col-md-3">
-        <x-soft.kpi label="Cumulative Paid Overall" :value="'PKR ' . number_format($totalPaidOverall, 0)" note="Historical payroll records" icon="bi-check-circle-fill" gradient="indigo" valueClass="text-success" />
+        <x-soft.kpi label="Cumulative Paid Overall" :value="$currencyCode . ' ' . number_format($totalPaidOverall, 0)" note="Historical payroll records" icon="bi-check-circle-fill" gradient="indigo" valueClass="text-success" />
     </div>
 </div>
 
@@ -124,7 +124,7 @@
                             <strong>{{ $pay->period_end->format('d M Y') }}</strong>
                             <small class="d-block text-secondary text-capitalize">{{ $pay->period_type }}</small>
                         </td>
-                        <td>PKR {{ number_format($pay->basic_pay, 2) }}</td>
+                        <td>{{ $currencyCode }} {{ number_format($pay->basic_pay, 2) }}</td>
                         <td>
                             @php($summary = $pay->attendance_summary ?? [])
                             <div class="small">
@@ -137,17 +137,17 @@
                         </td>
                         <td class="small">
                             @if($pay->bonuses > 0)
-                                <span class="text-success d-block">+ PKR {{ number_format($pay->bonuses, 2) }}</span>
+                                <span class="text-success d-block">+ {{ $currencyCode }} {{ number_format($pay->bonuses, 2) }}</span>
                             @endif
                             @if($pay->deductions > 0)
-                                <span class="text-danger d-block">- PKR {{ number_format($pay->deductions, 2) }}</span>
+                                <span class="text-danger d-block">- {{ $currencyCode }} {{ number_format($pay->deductions, 2) }}</span>
                             @endif
                             @if($pay->bonuses == 0 && $pay->deductions == 0)
                                 <span class="text-secondary">—</span>
                             @endif
                         </td>
                         <td>
-                            <strong class="text-dark" style="font-size:14px">PKR {{ number_format($pay->net_pay, 2) }}</strong>
+                            <strong class="text-dark" style="font-size:14px">{{ $currencyCode }} {{ number_format($pay->net_pay, 2) }}</strong>
                         </td>
                         <td>
                             <span class="status {{ $pay->payment_status === 'Paid' ? 'Delivered' : 'Pending' }}">
@@ -181,7 +181,7 @@
                                                 </div>
                                                 <div class="modal-body">
                                                     <p class="mb-3">
-                                                        Marking payroll <strong>{{ $pay->payroll_number }}</strong> (Amount: <strong>PKR {{ number_format($pay->net_pay, 2) }}</strong>) as Paid for <strong>{{ $pay->employee?->name }}</strong>.
+                                                        Marking payroll <strong>{{ $pay->payroll_number }}</strong> (Amount: <strong>{{ $currencyCode }} {{ number_format($pay->net_pay, 2) }}</strong>) as Paid for <strong>{{ $pay->employee?->name }}</strong>.
                                                     </p>
                                                     <div class="mb-3">
                                                         <label class="form-label">Payment Date *</label>
@@ -251,7 +251,7 @@
                             <option value="all">All Active Staff (on selected pay type)</option>
                             @foreach($activeEmployees as $emp)
                                 <option value="{{ $emp->id }}">
-                                    {{ $emp->name }} ({{ $emp->employee_code ?: ('EMP-' . $emp->id) }} · {{ ucfirst($emp->pay_type) }} · PKR {{ number_format($emp->pay_amount ?: $emp->weekly_pay, 0) }})
+                                    {{ $emp->name }} ({{ $emp->employee_code ?: ('EMP-' . $emp->id) }} · {{ ucfirst($emp->pay_type) }} · {{ $currencyCode }} {{ number_format($emp->pay_amount ?: $emp->weekly_pay, 0) }})
                                 </option>
                             @endforeach
                         </select>
@@ -265,12 +265,12 @@
                         <input type="date" name="period_end" id="genEndDate" class="form-control" value="{{ now()->endOfMonth()->toDateString() }}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Bonus / Production Incentive (PKR)</label>
+                        <label class="form-label">Bonus / Production Incentive ({{ $currencyCode }})</label>
                         <input type="number" step="0.01" min="0" name="bonuses" value="0" class="form-control" placeholder="0.00">
                         <div class="form-text">Added to net pay (e.g. attendance bonus, overtime)</div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Agreed Deductions / Advances (PKR)</label>
+                        <label class="form-label">Agreed Deductions / Advances ({{ $currencyCode }})</label>
                         <input type="number" step="0.01" min="0" name="deductions" value="0" class="form-control" placeholder="0.00">
                         <div class="form-text">Subtracted from basic salary (e.g. cash advances)</div>
                     </div>

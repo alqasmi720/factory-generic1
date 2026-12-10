@@ -6,10 +6,93 @@ use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Services\FormulaEvaluator;
+use Illuminate\Support\Facades\File;
+use App\Services\CompanySettings;
 
 class SettingsController extends Controller
 {
+    public function saveCompany(Request $request, AuditLogger $audit, CompanySettings $company)
+    {
+        abort_unless(auth()->user()->role === 'Administrator / Owner', 403);
+        $v = $request->validate([
+            'company_name' => 'required|string|max:160',
+            'tagline' => 'nullable|string|max:160',
+            'address' => 'nullable|string|max:2000',
+            'phone_numbers' => 'nullable|string|max:300',
+            'email' => 'nullable|email|max:160',
+            'currency_symbol' => 'nullable|string|max:12',
+            'currency_code' => 'required|string|max:12',
+            'invoice_number_prefix' => 'required|string|max:20',
+            'invoice_number_format' => 'required|string|max:80',
+            'default_units' => 'nullable|string|max:200',
+            'footer_text' => 'nullable|string|max:1000',
+            'customer_wording' => 'required|string|max:40',
+            'timezone' => 'required|timezone',
+        ]);
+
+        $keys = [
+            'company_name' => $v['company_name'],
+            'factory_name' => $v['company_name'],
+            'tagline' => $v['tagline'] ?? '',
+            'factory_address' => $v['address'] ?? '',
+            'address' => $v['address'] ?? '',
+            'factory_phone' => $v['phone_numbers'] ?? '',
+            'phone_numbers' => $v['phone_numbers'] ?? '',
+            'email' => $v['email'] ?? '',
+            'currency_symbol' => $v['currency_symbol'] ?? '',
+            'currency' => $v['currency_code'],
+            'currency_code' => $v['currency_code'],
+            'invoice_number_prefix' => $v['invoice_number_prefix'],
+            'invoice_number_format' => $v['invoice_number_format'],
+            'default_units' => $v['default_units'] ?? '',
+            'footer_text' => $v['footer_text'] ?? '',
+            'customer_wording' => $v['customer_wording'],
+            'timezone' => $v['timezone'],
+        ];
+
+        DB::transaction(function () use ($keys) {
+            foreach ($keys as $key => $value) {
+                DB::table('business_settings')->updateOrInsert(
+                    ['key' => $key],
+                    ['value' => $value, 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
+        });
+
+        $company->forget();
+        $audit->record('setting_changed', 'company_settings', null, null, $keys);
+        return back()->with('success', 'Company settings saved.');
+    }
+
+    public function saveLogo(Request $request, CompanySettings $company)
+    {
+        abort_unless(auth()->user()->role === 'Administrator / Owner', 403);
+        $request->validate(['logo' => 'required|file|mimes:png,jpg,jpeg,webp,svg|max:2048']);
+        $old = DB::table('business_settings')->where('key', 'company_logo')->value('value');
+        $file = $request->file('logo');
+        $directory = public_path('company-logos');
+        if (!is_dir($directory)) mkdir($directory, 0755, true);
+        $filename = 'logo-' . uniqid('', true) . '.' . strtolower($file->getClientOriginalExtension());
+        $file->move($directory, $filename);
+        $path = 'company-logos/' . $filename;
+        DB::table('business_settings')->updateOrInsert(
+            ['key' => 'company_logo'],
+            ['value' => $path, 'created_at' => now(), 'updated_at' => now()]
+        );
+        if ($old && File::exists(public_path($old))) File::delete(public_path($old));
+        $company->forget();
+        return back()->with('success', 'Company logo uploaded.');
+    }
+
+    public function removeLogo(CompanySettings $company)
+    {
+        abort_unless(auth()->user()->role === 'Administrator / Owner', 403);
+        $old = DB::table('business_settings')->where('key', 'company_logo')->value('value');
+        DB::table('business_settings')->where('key', 'company_logo')->delete();
+        if ($old && File::exists(public_path($old))) File::delete(public_path($old));
+        $company->forget();
+        return back()->with('success', 'Company logo removed.');
+    }
     public function saveSetting(Request $request, AuditLogger $audit)
     {
         abort_unless(auth()->user()->role==='Administrator / Owner',403);
@@ -28,27 +111,9 @@ class SettingsController extends Controller
         return back()->with('success','Business setting saved.');
     }
 
-    public function saveFormula(Request $request, AuditLogger $audit, FormulaEvaluator $evaluator)
-    {
-        abort_unless(auth()->user()->role === 'Administrator / Owner', 403);
-        $v = $request->validate(['kind' => 'required|in:nali,kat', 'name' => 'required|string|max:120', 'expression' => 'required|string|max:500', 'active' => 'nullable|boolean']);
-        if (!empty($v['active'])) {
-            try { $evaluator->validate($v['expression']); }
-            catch (\InvalidArgumentException $e) { throw \Illuminate\Validation\ValidationException::withMessages(['expression' => $e->getMessage()]); }
-        }
-        $before = DB::table('dimension_formulas')->where('kind', $v['kind'])->first();
-        DB::table('dimension_formulas')->updateOrInsert(['kind' => $v['kind']], ['name' => $v['name'], 'expression' => $v['expression'], 'active' => !empty($v['active']), 'updated_at' => now(), 'created_at' => $before->created_at ?? now()]);
-        $audit->record('formula_changed', 'dimension_formula', null, $before ? (array) $before : null, $v);
-        return back()->with('success', ucfirst($v['kind']).' formula saved.');
-    }
-
-
-
-
-
     public function prepareWorkspace(Request $request, string $page, array $data): array
     {
-        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['dimensionFormulas']=DB::table('dimension_formulas')->get()->keyBy('kind'); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); $data['fieldDefinitions']=DB::table('field_definitions')->orderBy('scope')->orderBy('sort_order')->get(); }
+        if ($page === 'settings') { abort_unless($request->user()->role==='Administrator / Owner',403); $data['settings']=DB::table('business_settings')->orderBy('key')->get(); $data['plans']=DB::table('installment_plans')->orderBy('name')->get(); $data['fieldDefinitions']=DB::table('field_definitions')->orderBy('scope')->orderBy('sort_order')->get(); }
         return $data;
     }
 }

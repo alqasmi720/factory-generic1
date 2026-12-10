@@ -56,7 +56,7 @@
                             <td>{{\Carbon\Carbon::parse($t->paid_at)->format('d M Y')}}</td>
                             <td>{{$t->method}}</td>
                             <td class="text-secondary">{{$t->reference?:'—'}}</td>
-                            <td><strong>PKR {{number_format($t->amount,2)}}</strong></td>
+                            <td><strong>{{ $currencyCode }} {{number_format($t->amount,2)}}</strong></td>
                             <td class="text-end">
                                 <div class="d-inline-flex align-items-center gap-2 flex-wrap justify-content-end">
                                     <a class="btn btn-sm btn-light" href="/documents/payments/customer/{{$t->id}}/receipt.pdf" target="_blank">Receipt PDF</a>
@@ -113,7 +113,7 @@
                             <td>{{\Carbon\Carbon::parse($t->paid_at)->format('d M Y')}}</td>
                             <td>{{$t->method}}</td>
                             <td class="text-secondary">{{$t->reference?:'—'}}</td>
-                            <td><strong>PKR {{number_format($t->amount,2)}}</strong></td>
+                            <td><strong>{{ $currencyCode }} {{number_format($t->amount,2)}}</strong></td>
                             <td class="text-end">
                                 <div class="d-inline-flex align-items-center gap-2 flex-wrap justify-content-end">
                                     <a class="btn btn-sm btn-light" href="/documents/payments/supplier/{{$t->id}}/receipt.pdf" target="_blank">Receipt PDF</a>

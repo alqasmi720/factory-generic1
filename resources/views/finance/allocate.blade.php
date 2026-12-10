@@ -1,7 +1,7 @@
 <div class="heading">
     <div>
         <h1>Allocate {{$allocationPayment->number}}</h1>
-        <p class="tabular-nums">Payment total PKR {{number_format($allocationPayment->amount,2)}} · previously allocated PKR {{number_format($allocated,2)}} · remaining PKR {{number_format((float)$remainingAlloc,2)}}</p>
+        <p class="tabular-nums">Payment total {{ $currencyCode }} {{number_format($allocationPayment->amount,2)}} · previously allocated {{ $currencyCode }} {{number_format($allocated,2)}} · remaining {{ $currencyCode }} {{number_format((float)$remainingAlloc,2)}}</p>
     </div>
     <a class="btn btn-outline-secondary" href="/?page_name=transactions"><i class="bi bi-arrow-left"></i>Back to transactions</a>
 </div>
@@ -22,7 +22,7 @@
             <select class="form-select" data-name="document_id" required>
                 <option value="">Choose an open document</option>
                 @foreach($allocationTargets as $target)
-                    <option value="{{$target->id}}">{{$target->number}} · Total PKR {{number_format($target->total,2)}}</option>
+                    <option value="{{$target->id}}">{{$target->number}} · Total {{ $currencyCode }} {{number_format($target->total,2)}}</option>
                 @endforeach
             </select>
         </div>

@@ -15,10 +15,10 @@
 @if(auth()->user()->role!=='Operational Staff')
 <div class="row g-3 mb-4">
     <div class="col-md-6">
-        <x-soft.kpi label="Total Outstanding Receivables" value="PKR {{number_format($orderReceivables,2)}}" icon="bi-wallet2" gradient="indigo" />
+        <x-soft.kpi label="Total Outstanding Receivables" value="{{ $currencyCode }} {{number_format($orderReceivables,2)}}" icon="bi-wallet2" gradient="indigo" />
     </div>
     <div class="col-md-6">
-        <x-soft.kpi label="Payments in selected period" value="PKR {{number_format($periodPayments,2)}}" icon="bi-arrow-down-left" gradient="emerald" />
+        <x-soft.kpi label="Payments in selected period" value="{{ $currencyCode }} {{number_format($periodPayments,2)}}" icon="bi-arrow-down-left" gradient="emerald" />
     </div>
 </div>
 @endif
@@ -82,9 +82,9 @@
                         <td class="fw-bold" style="background: linear-gradient(90deg, #ff758c 0%, #ff1e56 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">{{$r->customer}}</td>
                         <td>{{\Carbon\Carbon::parse($r->ordered_at)->format('d M Y')}}</td>
                         @if(auth()->user()->role!=='Operational Staff')
-                            <td>PKR {{number_format((float)$r->total,2)}}</td>
-                            <td>PKR {{number_format((float)$paid,2)}}</td>
-                            <td class="balance">PKR {{number_format((float)$remaining,2)}}</td>
+                            <td>{{ $currencyCode }} {{number_format((float)$r->total,2)}}</td>
+                            <td>{{ $currencyCode }} {{number_format((float)$paid,2)}}</td>
+                            <td class="balance">{{ $currencyCode }} {{number_format((float)$remaining,2)}}</td>
                         @endif
                         <td><span class="status {{Str::slug($r->status)}}">{{$r->status}}</span></td>
                         @if(auth()->user()->role!=='Operational Staff')

@@ -6,12 +6,19 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeHistory;
 use App\Services\AuditLogger;
+use App\Services\CompanySettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class EmployeeController extends Controller
 {
+    private function currencyLabel(): string
+    {
+        $symbol = trim((string) app(CompanySettings::class)->all()['currency_symbol']);
+        if ($symbol !== '') return $symbol;
+        return (string) app(CompanySettings::class)->all()['currency_code'];
+    }
     public function save(Request $request, AuditLogger $audit)
     {
         $id = $request->input('id');
@@ -60,7 +67,7 @@ class EmployeeController extends Controller
                     $historyEvents[] = [
                         'salary_change',
                         'Pay Rate Changed',
-                        "Pay updated from PKR {$employee->pay_amount} ({$employee->pay_type}) to PKR {$validated['pay_amount']} ({$validated['pay_type']})"
+                        "Pay updated from {$this->currencyLabel()} {$employee->pay_amount} ({$employee->pay_type}) to {$this->currencyLabel()} {$validated['pay_amount']} ({$validated['pay_type']})"
                     ];
                 }
                 if ($employee->status != $validated['status']) {

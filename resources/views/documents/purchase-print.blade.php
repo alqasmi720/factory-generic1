@@ -49,6 +49,7 @@
     <main class="sheet">
         <header class="header">
             <div>
+                @if($companyLogoUrl)<img src="{{ $companyLogoUrl }}" alt="" style="max-height:60px;max-width:160px;object-fit:contain;display:block;margin-bottom:8px">@endif
                 <div class="company">{{ $companyName }}</div>
                 @if($companyAddress)<div class="muted">{{ $companyAddress }}</div>@endif
             </div>
@@ -60,9 +61,9 @@
         </header>
 
         <section class="summary" aria-label="Purchase totals">
-            <div class="summary-card"><div class="label">Purchase total</div><div class="value">PKR {{ number_format((float) $purchase->total, 2) }}</div></div>
-            <div class="summary-card"><div class="label">Paid</div><div class="value">PKR {{ number_format($paid, 2) }}</div></div>
-            <div class="summary-card"><div class="label">Still to pay</div><div class="value">PKR {{ number_format($remaining, 2) }}</div></div>
+            <div class="summary-card"><div class="label">Purchase total</div><div class="value">{{ $currencyCode }} {{ number_format((float) $purchase->total, 2) }}</div></div>
+            <div class="summary-card"><div class="label">Paid</div><div class="value">{{ $currencyCode }} {{ number_format($paid, 2) }}</div></div>
+            <div class="summary-card"><div class="label">Still to pay</div><div class="value">{{ $currencyCode }} {{ number_format($remaining, 2) }}</div></div>
         </section>
 
         <section class="details">
@@ -82,12 +83,12 @@
                         <td>{{ \Carbon\Carbon::parse($payment->paid_at)->format('d M Y, h:i A') }}</td>
                         <td>{{ $payment->method }}</td>
                         <td>{{ $payment->reference ?: '—' }}</td>
-                        <td class="num">PKR {{ number_format((float) $payment->allocated_amount, 2) }}</td>
+                        <td class="num">{{ $currencyCode }} {{ number_format((float) $payment->allocated_amount, 2) }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="muted">No payments recorded for this purchase.</td></tr>
                 @endforelse
-                <tr class="total-row"><td colspan="4">Total paid</td><td class="num">PKR {{ number_format($paid, 2) }}</td></tr>
+                <tr class="total-row"><td colspan="4">Total paid</td><td class="num">{{ $currencyCode }} {{ number_format($paid, 2) }}</td></tr>
             </tbody>
         </table>
 
@@ -95,7 +96,7 @@
             <div class="notes"><span class="field-label">Notes</span>{{ $purchase->notes }}</div>
         @endif
 
-        <footer><span>Computer generated purchase record</span><span>{{ $companyName }}</span></footer>
+        <footer><span>{{ $companyFooter ?: 'Computer generated purchase record' }}</span><span>{{ $companyName }}</span></footer>
     </main>
 
     @if($autoprint)

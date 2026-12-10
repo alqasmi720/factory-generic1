@@ -72,7 +72,7 @@
                 </div>
                 <div class="col-sm-6 col-md-3">
                     <span class="d-block">Compensation</span>
-                    <strong class="tabular-nums" style="color: var(--soft-heading)">PKR {{ number_format($employee->pay_amount ?: $employee->weekly_pay, 0) }} / {{ $employee->pay_type }}</strong>
+                    <strong class="tabular-nums" style="color: var(--soft-heading)">{{ $currencyCode }} {{ number_format($employee->pay_amount ?: $employee->weekly_pay, 0) }} / {{ $employee->pay_type }}</strong>
                 </div>
                 <div class="col-sm-6 col-md-3">
                     <span class="d-block">Joined</span>
@@ -157,7 +157,7 @@
                         </div>
                         <div class="col-sm-6">
                             <span class="detail-label">Agreed Base Pay</span>
-                            <div class="detail-value">PKR {{ number_format($employee->pay_amount ?: $employee->weekly_pay, 2) }}</div>
+                            <div class="detail-value">{{ $currencyCode }} {{ number_format($employee->pay_amount ?: $employee->weekly_pay, 2) }}</div>
                         </div>
                         <div class="col-12">
                             <span class="detail-label">Residential Address</span>
@@ -343,13 +343,13 @@
 @elseif($tab === 'payroll')
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4">
-            <x-soft.kpi label="Total Salary Paid to Date" :value="'PKR ' . number_format($totalPaidToEmployee ?? 0, 0)" note="Cleared disbursements" icon="bi-cash-stack" gradient="emerald" valueClass="text-success" />
+            <x-soft.kpi label="Total Salary Paid to Date" :value="$currencyCode . ' ' . number_format($totalPaidToEmployee ?? 0, 0)" note="Cleared disbursements" icon="bi-cash-stack" gradient="emerald" valueClass="text-success" />
         </div>
         <div class="col-6 col-md-4">
-            <x-soft.kpi label="Pending / Unpaid Payroll" :value="'PKR ' . number_format($totalPendingPayroll ?? 0, 0)" note="Awaiting payment settlement" icon="bi-clock-history" gradient="amber" :valueClass="($totalPendingPayroll ?? 0) > 0 ? 'text-warning' : ''" />
+            <x-soft.kpi label="Pending / Unpaid Payroll" :value="$currencyCode . ' ' . number_format($totalPendingPayroll ?? 0, 0)" note="Awaiting payment settlement" icon="bi-clock-history" gradient="amber" :valueClass="($totalPendingPayroll ?? 0) > 0 ? 'text-warning' : ''" />
         </div>
         <div class="col-12 col-md-4">
-            <x-soft.kpi label="Current Base Rate" :value="'PKR ' . number_format($employee->pay_amount ?: $employee->weekly_pay, 0)" :note="ucfirst($employee->pay_type) . ' agreed salary'" icon="bi-wallet2" gradient="indigo" />
+            <x-soft.kpi label="Current Base Rate" :value="$currencyCode . ' ' . number_format($employee->pay_amount ?: $employee->weekly_pay, 0)" :note="ucfirst($employee->pay_type) . ' agreed salary'" icon="bi-wallet2" gradient="indigo" />
         </div>
     </div>
 
@@ -390,15 +390,15 @@
                             <td>
                                 <span class="badge bg-light text-secondary border text-capitalize">{{ $pay->period_type }}</span>
                             </td>
-                            <td>PKR {{ number_format($pay->basic_pay, 2) }}</td>
+                            <td>{{ $currencyCode }} {{ number_format($pay->basic_pay, 2) }}</td>
                             <td class="{{ $pay->bonuses > 0 ? 'text-success' : 'text-secondary' }}">
-                                {{ $pay->bonuses > 0 ? '+ PKR ' . number_format($pay->bonuses, 2) : '—' }}
+                                {{ $pay->bonuses > 0 ? '+ ' . $currencyCode . ' ' . number_format($pay->bonuses, 2) : '—' }}
                             </td>
                             <td class="{{ $pay->deductions > 0 ? 'text-danger' : 'text-secondary' }}">
-                                {{ $pay->deductions > 0 ? '- PKR ' . number_format($pay->deductions, 2) : '—' }}
+                                {{ $pay->deductions > 0 ? '- ' . $currencyCode . ' ' . number_format($pay->deductions, 2) : '—' }}
                             </td>
                             <td>
-                                <strong class="text-dark">PKR {{ number_format($pay->net_pay, 2) }}</strong>
+                                <strong class="text-dark">{{ $currencyCode }} {{ number_format($pay->net_pay, 2) }}</strong>
                             </td>
                             <td>
                                 <span class="status {{ $pay->payment_status === 'Paid' ? 'Delivered' : 'Pending' }}">
@@ -432,7 +432,7 @@
                                                     </div>
                                                     <div class="modal-body">
                                                         <p class="mb-3">
-                                                            Marking salary of <strong>PKR {{ number_format($pay->net_pay, 2) }}</strong> as paid for <strong>{{ $employee->name }}</strong>.
+                                                            Marking salary of <strong>{{ $currencyCode }} {{ number_format($pay->net_pay, 2) }}</strong> as paid for <strong>{{ $employee->name }}</strong>.
                                                         </p>
                                                         <div class="mb-3">
                                                             <label class="form-label">Payment Date *</label>
@@ -574,7 +574,7 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Pay Amount (PKR) *</label>
+                        <label class="form-label">Pay Amount ({{ $currencyCode }}) *</label>
                         <input type="number" step="0.01" min="0" class="form-control" name="pay_amount" value="{{ $employee->pay_amount ?: $employee->weekly_pay }}" required>
                     </div>
                     <div class="col-md-6">

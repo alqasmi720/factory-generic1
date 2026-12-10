@@ -1,12 +1,12 @@
 <div class="heading">
     <div>
         <h1>Products</h1>
-        <p>Centralized product master for customer orders and manufacturing.</p>
+        <p>Reusable catalog of items, materials, and services.</p>
     </div>
     <div class="quick">
         @if(in_array(auth()->user()->role, ['Administrator / Owner', 'Manager']))
-            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#productTypesModal">
-                <i class="bi bi-tags"></i>Product Types
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#productTypesModal">
+                <i class="bi bi-tags"></i>Categories
             </button>
             <a href="/?page_name=new-product" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i>Add Product
@@ -32,32 +32,14 @@
         <input type="hidden" name="page_name" value="products">
         <div class="col-lg-3">
             <label class="form-label">Search</label>
-            <input class="form-control" name="search" value="{{ request('search') }}" placeholder="Code, name, type, paper...">
+            <input class="form-control" name="search" value="{{ request('search') }}" placeholder="Code, name, description...">
         </div>
         <div class="col-lg-2">
-            <label class="form-label">Product Type</label>
+            <label class="form-label">Category</label>
             <select class="form-select" name="product_type_id" onchange="this.form.submit()">
-                <option value="">All types</option>
+                <option value="">All categories</option>
                 @foreach($productTypes as $pt)
                     <option value="{{ $pt->id }}" @selected(request('product_type_id') == $pt->id)>{{ $pt->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-lg-2">
-            <label class="form-label">Paper Grade</label>
-            <select class="form-select" name="paper_grade" onchange="this.form.submit()">
-                <option value="">All grades</option>
-                @foreach($paperGrades as $grade)
-                    <option value="{{ $grade }}" @selected(request('paper_grade') === $grade)>{{ $grade }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-lg-2">
-            <label class="form-label">Paper Type</label>
-            <select class="form-select" name="paper_type" onchange="this.form.submit()">
-                <option value="">All paper types</option>
-                @foreach($paperTypes as $pType)
-                    <option value="{{ $pType }}" @selected(request('paper_type') === $pType)>{{ $pType }}</option>
                 @endforeach
             </select>
         </div>
@@ -71,7 +53,7 @@
         </div>
         <div class="col-lg-2 d-flex gap-2">
             <button class="btn btn-outline-secondary flex-grow-1">Filter</button>
-            @if(request('search') || request('product_type_id') || request('paper_grade') || request('paper_type') || (request('status') && request('status') !== 'all'))
+            @if(request('search') || request('product_type_id') || (request('status') && request('status') !== 'all'))
                 <a href="/?page_name=products" class="btn btn-light">Reset</a>
             @endif
         </div>
@@ -83,9 +65,7 @@
                 <tr>
                     <th>Code</th>
                     <th>Product Name</th>
-                    <th>Product Type</th>
-                    <th>Paper Grade</th>
-                    <th>Paper Type</th>
+                    <th>Category</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -100,9 +80,7 @@
                                 <small class="d-block text-secondary text-truncate" style="max-width: 260px;">{{ $p->description }}</small>
                             @endif
                         </td>
-                        <td>{{ $p->productType?->name ?? $p->product_type }}</td>
-                        <td>{{ $p->paper_grade ?: '—' }}</td>
-                        <td>{{ $p->paper_type ?: '—' }}</td>
+                        <td>{{ $p->productType?->name ?? '—' }}</td>
                         <td>
                             <span class="status {{ $p->active ? 'Delivered' : 'Cancelled' }}">
                                 {{ $p->active ? 'Active' : 'Inactive' }}
@@ -125,7 +103,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7">
+                        <td colspan="5">
                             <x-soft.empty icon="bi-box-seam" title="No products found" message="Add your first product to get started." />
                         </td>
                     </tr>

@@ -6,6 +6,51 @@
 </div>
 
 <div class="row g-4 align-items-start">
+    <div class="col-12" id="company-settings">
+        <div class="card p-4">
+            @php
+                $settingValue = fn ($key, $fallback = '') => optional($settings->firstWhere('key', $key))->value ?? $fallback;
+            @endphp
+            <h2 class="section-title"><i class="bi bi-buildings me-2 text-primary"></i>Company settings</h2>
+            <p class="section-sub">Branding, contact details, currency, and invoice numbering used by the app.</p>
+            <form method="post" action="{{ route('settings.company.save') }}" class="row g-3 mt-1">
+                @csrf
+                <div class="col-md-4"><label class="form-label">Company name *</label><input class="form-control" name="company_name" value="{{ old('company_name', $settingValue('company_name', $settingValue('factory_name', 'Generic Business'))) }}" required maxlength="160"></div>
+                <div class="col-md-4"><label class="form-label">Tagline</label><input class="form-control" name="tagline" value="{{ old('tagline', $settingValue('tagline', 'Business Management')) }}" maxlength="160"></div>
+                <div class="col-md-4"><label class="form-label">Timezone *</label><input class="form-control" name="timezone" value="{{ old('timezone', $settingValue('timezone', config('app.timezone'))) }}" required maxlength="80"></div>
+                <div class="col-md-6"><label class="form-label">Address</label><textarea class="form-control" name="address" rows="2" maxlength="2000">{{ old('address', $settingValue('address', $settingValue('factory_address'))) }}</textarea></div>
+                <div class="col-md-3"><label class="form-label">Phone numbers</label><input class="form-control" name="phone_numbers" value="{{ old('phone_numbers', $settingValue('phone_numbers', $settingValue('factory_phone'))) }}" maxlength="300"></div>
+                <div class="col-md-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="{{ old('email', $settingValue('email')) }}" maxlength="160"></div>
+                <div class="col-md-2"><label class="form-label">Currency symbol</label><input class="form-control" name="currency_symbol" value="{{ old('currency_symbol', $settingValue('currency_symbol')) }}" maxlength="12"></div>
+                <div class="col-md-2"><label class="form-label">Currency code *</label><input class="form-control" name="currency_code" value="{{ old('currency_code', $settingValue('currency_code', $settingValue('currency', 'USD'))) }}" required maxlength="12"></div>
+                <div class="col-md-2"><label class="form-label">Invoice prefix *</label><input class="form-control" name="invoice_number_prefix" value="{{ old('invoice_number_prefix', $settingValue('invoice_number_prefix', 'INV')) }}" required maxlength="20"></div>
+                <div class="col-md-3"><label class="form-label">Invoice format *</label><input class="form-control" name="invoice_number_format" value="{{ old('invoice_number_format', $settingValue('invoice_number_format', '{PREFIX}-{YYYY}-{NUMBER}')) }}" required maxlength="80"></div>
+                <div class="col-md-3"><label class="form-label">Default units</label><input class="form-control" name="default_units" value="{{ old('default_units', $settingValue('default_units', 'pcs')) }}" maxlength="200"></div>
+                <div class="col-md-6"><label class="form-label">Footer text</label><input class="form-control" name="footer_text" value="{{ old('footer_text', $settingValue('footer_text', 'Thank you')) }}" maxlength="1000"></div>
+                <div class="col-md-6"><label class="form-label">Customer-facing wording *</label><input class="form-control" name="customer_wording" value="{{ old('customer_wording', $settingValue('customer_wording', 'Customer')) }}" required maxlength="40"></div>
+                <div class="col-12 text-end"><button class="btn btn-primary">Save company settings</button></div>
+            </form>
+            <hr>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                @if($settingValue('company_logo'))
+                    <img src="{{ asset($settingValue('company_logo')) }}" alt="Company logo" style="max-height:72px;max-width:180px;object-fit:contain">
+                @else
+                    <span class="text-secondary">No company logo uploaded.</span>
+                @endif
+                <form method="post" action="{{ route('settings.company.logo') }}" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                    @csrf
+                    <input class="form-control" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg" required>
+                    <button class="btn btn-outline-primary text-nowrap">Upload logo</button>
+                </form>
+                @if($settingValue('company_logo'))
+                    <form method="post" action="{{ route('settings.company.logo.remove') }}">
+                        @csrf @method('DELETE')
+                        <button class="btn btn-outline-danger">Remove logo</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </div>
     <div class="col-12" id="order-form-fields">
         <div class="card p-4">
             <h2 class="section-title">Order form fields</h2>
@@ -46,37 +91,6 @@
                 @forelse($plans as $plan)<tr><td>{{ $plan->name }}</td><td>{{ $plan->duration }}</td><td>{{ $plan->additional_charge_percent }}%</td><td>{{ $plan->down_payment_percent }}%</td><td>{{ $plan->frequency === 'days' ? 'Every '.$plan->interval_days.' days' : ucfirst($plan->frequency) }}</td><td>{{ $plan->active ? 'Active' : 'Inactive' }}</td><td><form method="post" action="{{ route('installment-plans.toggle', $plan->id) }}">@csrf<button class="btn btn-sm btn-outline-secondary">{{ $plan->active ? 'Deactivate' : 'Activate' }}</button></form></td></tr>
                 @empty<tr><td colspan="7" class="text-center text-secondary p-3">No plans yet.</td></tr>@endforelse
             </tbody></table></div>
-        </div>
-    </div>
-    <div class="col-12">
-        <div class="card p-4">
-            <h2 class="section-title">Nali &amp; Kat Formula Configuration</h2>
-            <p class="section-sub">Use Length, Width, Height, numbers, parentheses, and + − × ÷. Activate only a complete valid formula.</p>
-            <div class="row g-3">
-                @foreach(['nali'=>'Nali (نالی)', 'kat'=>'Kat (کاٹ)'] as $kind=>$label)
-                    @php
-                        $formula = $dimensionFormulas[$kind] ?? null;
-                    @endphp
-                    <div class="col-lg-6">
-                        <form method="post" action="{{ route('settings.dimension-formula') }}" class="p-3 rounded-4" style="background:#F8F9FA">
-                            @csrf<input type="hidden" name="kind" value="{{ $kind }}">
-                            <h3 class="h5">{{ $label }}</h3>
-                            <label class="form-label">Formula Name</label>
-                            <input class="form-control mb-2" name="name" maxlength="120" required value="{{ old('kind')===$kind ? old('name') : ($formula->name ?? '') }}">
-                            <label class="form-label">Formula Expression</label>
-                            <input class="form-control formula-expression mb-2" name="expression" maxlength="500" required value="{{ old('kind')===$kind ? old('expression') : ($formula->expression ?? '') }}" placeholder="(Length + Height) / 2">
-                            <div class="small text-secondary mb-2">Preview with Length=100, Width=50, Height=20: <strong class="formula-preview">—</strong></div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <label class="form-check-label"><input class="form-check-input" type="checkbox" name="active" value="1" @checked(old('kind')===$kind ? old('active') : ($formula->active ?? false))> Active</label>
-                                <button class="btn btn-primary">Save {{ ucfirst($kind) }} Formula</button>
-                            </div>
-                            @if($errors->has('expression') && old('kind') === $kind)
-                                <div class="text-danger small mt-2">{{ $errors->first('expression') }}</div>
-                            @endif
-                        </form>
-                    </div>
-                @endforeach
-            </div>
         </div>
     </div>
     <div class="col-lg-6">
@@ -195,16 +209,3 @@
         </div>
     </div>
 </div>
-<script>
-(() => {
-  function evaluate(s) {
-    const t = s.match(/Length|Width|Height|(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*\/]/gi) || [];
-    if (s.replace(/Length|Width|Height|(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*\/]/gi, '').trim() || !t.length) throw Error();
-    let i=0; const f=()=>{let x=t[i++]; if(x==='+') return f(); if(x==='-') return -f(); if(x==='('){let v=e();if(t[i++]!==')')throw Error();return v;} if(/^[\d.]+$/.test(x))return Number(x); return ({length:100,width:50,height:20})[x.toLowerCase()] ?? (()=>{throw Error()})();};
-    const m=()=>{let v=f();while(t[i]==='*'||t[i]==='/'){let o=t[i++],r=f();if(o==='/'&&r===0)throw Error();v=o==='*'?v*r:v/r;}return v;};
-    const e=()=>{let v=m();while(t[i]==='+'||t[i]==='-'){let o=t[i++],r=m();v=o==='+'?v+r:v-r;}return v;};
-    let v=e();if(i!==t.length||!Number.isFinite(v))throw Error();return v;
-  }
-  document.querySelectorAll('.formula-expression').forEach(input=>{const out=input.closest('form').querySelector('.formula-preview');const update=()=>{try{out.textContent=evaluate(input.value);}catch{out.textContent='Invalid formula';}};input.addEventListener('input',update);update();});
-})();
-</script>

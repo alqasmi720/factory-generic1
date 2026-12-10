@@ -16,11 +16,7 @@ class Product extends Model
         'product_code',
         'name',
         'product_type_id',
-        'product_type',
-        'paper_grade',
-        'paper_type',
         'description',
-        'status',
         'active',
     ];
 
@@ -30,22 +26,11 @@ class Product extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (Product $product) {
-            if (isset($product->status)) {
-                $product->active = ($product->status === 'active');
-            } elseif (isset($product->active)) {
-                $product->status = $product->active ? 'active' : 'inactive';
-            }
-
-            if ($product->product_type_id && empty($product->product_type)) {
-                $product->product_type = ProductType::where('id', $product->product_type_id)->value('name') ?? '';
-            }
-        });
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('active', true)->where('status', 'active');
+        return $query->where('active', true);
     }
 
     public function productType(): BelongsTo
@@ -53,8 +38,4 @@ class Product extends Model
         return $this->belongsTo(ProductType::class);
     }
 
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
 }

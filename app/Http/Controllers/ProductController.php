@@ -18,26 +18,18 @@ class ProductController extends Controller
             'id' => 'nullable|integer|exists:products,id',
             'product_code' => 'required|string|max:60|unique:products,product_code' . ($id ? ',' . $id : ''),
             'name' => 'required|string|max:180',
-            'product_type_id' => 'required|integer|exists:product_types,id',
-            'paper_grade' => 'nullable|string|max:120',
-            'paper_type' => 'nullable|string|max:120',
+            'product_type_id' => 'nullable|integer|exists:product_types,id',
             'description' => 'nullable|string|max:4000',
-            'status' => 'nullable|in:active,inactive',
+            'active' => 'nullable|boolean',
         ]);
 
-        $type = ProductType::findOrFail($validated['product_type_id']);
-        $status = $validated['status'] ?? 'active';
 
         $payload = [
             'product_code' => trim($validated['product_code']),
             'name' => trim($validated['name']),
-            'product_type_id' => $type->id,
-            'product_type' => $type->name,
-            'paper_grade' => isset($validated['paper_grade']) && trim($validated['paper_grade']) !== '' ? trim($validated['paper_grade']) : null,
-            'paper_type' => isset($validated['paper_type']) && trim($validated['paper_type']) !== '' ? trim($validated['paper_type']) : null,
+            'product_type_id' => $validated['product_type_id'] ?? null,
             'description' => $validated['description'] ?? null,
-            'status' => $status,
-            'active' => $status === 'active',
+            'active' => (bool) ($validated['active'] ?? true),
         ];
 
         if ($id) {
@@ -60,23 +52,22 @@ class ProductController extends Controller
     public function toggleStatus(Request $request, int $id, AuditLogger $audit)
     {
         $product = Product::findOrFail($id);
-        $oldStatus = $product->status;
-        $newStatus = $oldStatus === 'active' ? 'inactive' : 'active';
+        $oldStatus = (bool) $product->active;
+        $newStatus = !$oldStatus;
 
         $product->update([
-            'status' => $newStatus,
-            'active' => $newStatus === 'active',
+            'active' => $newStatus,
         ]);
 
         $audit->record(
-            $newStatus === 'active' ? 'activated' : 'deactivated',
+            $newStatus ? 'activated' : 'deactivated',
             'product',
             $product->id,
-            ['status' => $oldStatus, 'active' => $oldStatus === 'active'],
-            ['status' => $newStatus, 'active' => $newStatus === 'active']
+            ['active' => $oldStatus],
+            ['active' => $newStatus]
         );
 
-        return back()->with('success', "Product '{$product->name}' is now " . ucfirst($newStatus) . '.');
+        return back()->with('success', "Product '{$product->name}' is now " . ($newStatus ? 'active.' : 'inactive.'));
     }
 
     public function saveType(Request $request, AuditLogger $audit)
@@ -94,7 +85,7 @@ class ProductController extends Controller
             $before = $type->toArray();
             DB::transaction(function () use ($type, $name) {
                 $type->update(['name' => $name]);
-                Product::where('product_type_id', $type->id)->update(['product_type' => $name]);
+                // Products reference the category by ID; no copied category label is stored.
             });
             $audit->record('updated', 'product_type', $type->id, $before, $type->fresh()->toArray());
             $message = "Product type '{$type->name}' updated.";
@@ -138,14 +129,13 @@ class ProductController extends Controller
                 $query->where(function ($w) use ($like) {
                     $w->where('product_code', 'like', $like)
                         ->orWhere('name', 'like', $like)
-                        ->orWhere('product_type', 'like', $like)
-                        ->orWhere('paper_grade', 'like', $like)
-                        ->orWhere('paper_type', 'like', $like);
+                        ->orWhere('description', 'like', $like);
                 });
             })
             ->orderBy('name')
             ->limit(20)
-            ->get(['id', 'product_code', 'name', 'product_type', 'paper_grade', 'paper_type', 'description']);
+            ->with('productType:id,name')->get(['id', 'product_code', 'name', 'product_type_id', 'description']);
+        $products = $products->map(fn ($product) => ['id'=>$product->id, 'product_code'=>$product->product_code, 'name'=>$product->name, 'category'=>$product->productType?->name, 'description'=>$product->description]);
 
         return response()->json($products);
     }
@@ -159,8 +149,6 @@ class ProductController extends Controller
         if ($page === 'products') {
             $search = trim((string) $request->query('search', ''));
             $typeFilter = $request->query('product_type_id');
-            $gradeFilter = $request->query('paper_grade');
-            $paperTypeFilter = $request->query('paper_type');
             $statusFilter = $request->query('status', 'all');
 
             $productsQuery = \App\Models\Product::with('productType')
@@ -169,21 +157,15 @@ class ProductController extends Controller
                     $q->where(function ($w) use ($like) {
                         $w->where('product_code', 'like', $like)
                             ->orWhere('name', 'like', $like)
-                            ->orWhere('product_type', 'like', $like)
-                            ->orWhere('paper_grade', 'like', $like)
-                            ->orWhere('paper_type', 'like', $like);
+                            ->orWhere('description', 'like', $like);
                     });
                 })
                 ->when($typeFilter, fn($q, $t) => $q->where('product_type_id', $t))
-                ->when($gradeFilter, fn($q, $g) => $q->where('paper_grade', $g))
-                ->when($paperTypeFilter, fn($q, $pt) => $q->where('paper_type', $pt))
-                ->when($statusFilter !== 'all', fn($q) => $q->where('status', $statusFilter))
+                ->when($statusFilter !== 'all', fn($q) => $q->where('active', $statusFilter === 'active'))
                 ->orderBy('name');
 
             $data['products'] = $productsQuery->paginate(15)->withQueryString();
             $data['productTypes'] = \App\Models\ProductType::orderBy('name')->get();
-            $data['paperGrades'] = \App\Models\Product::whereNotNull('paper_grade')->where('paper_grade', '!=', '')->distinct()->orderBy('paper_grade')->pluck('paper_grade');
-            $data['paperTypes'] = \App\Models\Product::whereNotNull('paper_type')->where('paper_type', '!=', '')->distinct()->orderBy('paper_type')->pluck('paper_type');
             $data['totalProducts'] = \App\Models\Product::count();
             $data['activeProducts'] = \App\Models\Product::where('active', true)->count();
             $data['inactiveProducts'] = \App\Models\Product::where('active', false)->count();
@@ -191,14 +173,7 @@ class ProductController extends Controller
         if ($page === 'product') {
             $product = \App\Models\Product::with('productType')->find($request->id) ?? abort(404);
             $data['record'] = $product;
-            $data['orderHistory'] = DB::table('order_items')
-                ->join('orders', 'orders.id', '=', 'order_items.order_id')
-                ->join('customers', 'customers.id', '=', 'orders.customer_id')
-                ->where('order_items.product_id', $product->id)
-                ->select('orders.id as order_id', 'orders.number as order_number', 'orders.ordered_at', 'orders.status', 'customers.name as customer_name', 'order_items.quantity', 'order_items.unit', 'order_items.unit_price', 'order_items.line_total')
-                ->latest('orders.ordered_at')
-                ->limit(25)
-                ->get();
+            $data['orderHistory'] = collect();
                 }
         if ($page === 'new-product' || $page === 'edit-product') {
             $data['editingProduct'] = $page === 'edit-product';
@@ -209,8 +184,6 @@ class ProductController extends Controller
                 ->when($data['record']?->product_type_id, fn($q, $id) => $q->orWhere('id', $id))
                 ->orderBy('name')
                 ->get();
-            $data['paperGrades'] = \App\Models\Product::whereNotNull('paper_grade')->where('paper_grade', '!=', '')->distinct()->orderBy('paper_grade')->pluck('paper_grade');
-            $data['paperTypes'] = \App\Models\Product::whereNotNull('paper_type')->where('paper_type', '!=', '')->distinct()->orderBy('paper_type')->pluck('paper_type');
             $nextId = (int) DB::table('products')->max('id') + 1;
             $data['suggestedProductCode'] = 'PRD-' . str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
                 }

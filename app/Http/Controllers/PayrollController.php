@@ -122,7 +122,7 @@ class PayrollController extends Controller
                     $employee->recordHistory(
                         'payroll_generated',
                         'Payroll Generated',
-                        "Payroll {$payroll->payroll_number} for {$start->format('d M')} to {$end->format('d M Y')} (Net: PKR " . number_format((float)$netPay, 2) . ") was generated."
+                        "Payroll {$payroll->payroll_number} for {$start->format('d M')} to {$end->format('d M Y')} (Net: " . app(\App\Services\CompanySettings::class)->all()['currency_code'] . ' ' . number_format((float)$netPay, 2) . ") was generated."
                     );
                 }
 
@@ -190,7 +190,7 @@ class PayrollController extends Controller
             $payroll->employee->recordHistory(
                 'payment_recorded',
                 'Salary Paid',
-                "Paid PKR " . number_format((float)$payroll->net_pay, 2) . " via {$validated['payment_method']} for payroll {$payroll->payroll_number}."
+                "Paid " . app(\App\Services\CompanySettings::class)->all()['currency_code'] . ' ' . number_format((float)$payroll->net_pay, 2) . " via {$validated['payment_method']} for payroll {$payroll->payroll_number}."
             );
 
             return $payroll;
@@ -207,10 +207,11 @@ class PayrollController extends Controller
     public function viewPayslip(int $id)
     {
         $payroll = Payroll::with(['employee.department', 'payslip', 'generatedBy', 'paidBy'])->findOrFail($id);
-        $factoryName = DB::table('business_settings')->where('key', 'factory_name')->value('value') ?: 'FactoryOS Industries';
-        $factoryAddress = DB::table('business_settings')->where('key', 'factory_address')->value('value') ?: 'Plot 42, Industrial Estate';
-        $factoryPhone = DB::table('business_settings')->where('key', 'factory_phone')->value('value') ?: '+92 42 111 222 333';
-        $currency = DB::table('business_settings')->where('key', 'currency')->value('value') ?: 'PKR';
+        $company = app(\App\Services\CompanySettings::class)->all();
+        $factoryName = $company['company_name'];
+        $factoryAddress = $company['address'];
+        $factoryPhone = $company['phone_numbers'];
+        $currency = $company['currency_code'];
 
         return view('documents.payslip', compact('payroll', 'factoryName', 'factoryAddress', 'factoryPhone', 'currency'));
     }
@@ -218,10 +219,11 @@ class PayrollController extends Controller
     public function downloadPayslipPdf(int $id)
     {
         $payroll = Payroll::with(['employee.department', 'payslip', 'generatedBy', 'paidBy'])->findOrFail($id);
-        $factoryName = DB::table('business_settings')->where('key', 'factory_name')->value('value') ?: 'FactoryOS Industries';
-        $factoryAddress = DB::table('business_settings')->where('key', 'factory_address')->value('value') ?: 'Plot 42, Industrial Estate';
-        $factoryPhone = DB::table('business_settings')->where('key', 'factory_phone')->value('value') ?: '+92 42 111 222 333';
-        $currency = DB::table('business_settings')->where('key', 'currency')->value('value') ?: 'PKR';
+        $company = app(\App\Services\CompanySettings::class)->all();
+        $factoryName = $company['company_name'];
+        $factoryAddress = $company['address'];
+        $factoryPhone = $company['phone_numbers'];
+        $currency = $company['currency_code'];
 
         $pdf = Pdf::loadView('documents.payslip', compact('payroll', 'factoryName', 'factoryAddress', 'factoryPhone', 'currency'))
             ->setPaper('a4');

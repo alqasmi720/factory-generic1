@@ -33,13 +33,13 @@
 @php($purchaseBalance = bccomp((string)$record->total, (string)$paid, 2) > 0 ? bcsub((string)$record->total, (string)$paid, 2) : '0.00')
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <x-soft.kpi label="Purchase total" value="PKR {{number_format((float)$record->total, 2)}}" icon="bi-bag" gradient="info" />
+        <x-soft.kpi label="Purchase total" value="{{ $currencyCode }} {{number_format((float)$record->total, 2)}}" icon="bi-bag" gradient="info" />
     </div>
     <div class="col-md-4">
-        <x-soft.kpi label="Total paid" value="PKR {{number_format((float)$paid, 2)}}" icon="bi-check2-circle" gradient="emerald" />
+        <x-soft.kpi label="Total paid" value="{{ $currencyCode }} {{number_format((float)$paid, 2)}}" icon="bi-check2-circle" gradient="emerald" />
     </div>
     <div class="col-md-4">
-        <x-soft.kpi label="Outstanding" value="PKR {{number_format((float)$purchaseBalance, 2)}}" icon="bi-wallet2" gradient="amber" />
+        <x-soft.kpi label="Outstanding" value="{{ $currencyCode }} {{number_format((float)$purchaseBalance, 2)}}" icon="bi-wallet2" gradient="amber" />
     </div>
 </div>
 
@@ -108,7 +108,7 @@
                                 <td>{{\Carbon\Carbon::parse($p->paid_at)->format('d M Y · h:i A')}}</td>
                                 <td>{{$p->method}}</td>
                                 <td>{{$p->reference ?: '—'}}</td>
-                                <td class="text-end"><strong>PKR {{number_format((float)($p->allocated_amount ?? $p->amount), 2)}}</strong></td>
+                                <td class="text-end"><strong>{{ $currencyCode }} {{number_format((float)($p->allocated_amount ?? $p->amount), 2)}}</strong></td>
                             </tr>
                         @empty
                             <tr>
@@ -206,10 +206,10 @@
                             @error('description', 'purchaseEdit')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="editPurchaseTotal">Total amount (PKR)</label>
+                            <label class="form-label" for="editPurchaseTotal">Total amount ({{ $currencyCode }})</label>
                             <input class="form-control tabular-nums @error('total', 'purchaseEdit') is-invalid @enderror" id="editPurchaseTotal" type="number" name="total" min=".01" step=".01" value="{{ old('total', $record->total) }}" required>
                             @error('total', 'purchaseEdit')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            <small class="text-secondary">Cannot be less than payments already recorded ({{ number_format((float) $paid, 2) }} PKR).</small>
+                            <small class="text-secondary">Cannot be less than payments already recorded ({{ number_format((float) $paid, 2) }} {{ $currencyCode }}).</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="editPurchaseReceipt">Supplier receipt</label>
@@ -254,10 +254,10 @@
                         @endif
                         <div class="notice mb-3">
                             Remaining for this purchase:
-                            <strong class="tabular-nums">PKR {{ number_format((float) $purchaseBalance, 2) }}</strong>
+                            <strong class="tabular-nums">{{ $currencyCode }} {{ number_format((float) $purchaseBalance, 2) }}</strong>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="purchasePaymentAmount">Amount (PKR)</label>
+                            <label class="form-label" for="purchasePaymentAmount">Amount ({{ $currencyCode }})</label>
                             <input class="form-control" id="purchasePaymentAmount" name="amount" type="number" step=".01" min=".01" max="{{ $purchaseBalance }}" value="{{ old('_payment_form') ? old('amount') : '' }}" required>
                         </div>
                         <div class="mb-3">

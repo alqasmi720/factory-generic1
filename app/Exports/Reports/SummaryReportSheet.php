@@ -2,6 +2,7 @@
 
 namespace App\Exports\Reports;
 
+use App\Services\CompanySettings;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -15,7 +16,11 @@ class SummaryReportSheet implements FromArray, WithHeadings, WithTitle, WithEven
 {
     public function __construct(private array $summary, private string $subtitle) {}
     public function title(): string { return 'Summary'; }
-    public function headings(): array { return ['Section', 'Measure', 'Amount (PKR)']; }
+    public function headings(): array
+    {
+        $currency = app(CompanySettings::class)->all()['currency_code'];
+        return ['Section', 'Measure', 'Amount (' . $currency . ')'];
+    }
     public function startCell(): string { return 'A4'; }
 
     public function array(): array

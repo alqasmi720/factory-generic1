@@ -1,7 +1,7 @@
 <div class="heading">
     <div>
         <h1>{{ $editingProduct ? 'Edit product' : 'Add product' }}</h1>
-        <p>{{ $editingProduct ? 'Update product specifications and status.' : 'Register a product in the centralized master catalog.' }}</p>
+        <p>{{ $editingProduct ? 'Update the catalog entry.' : 'Add a reusable item to the catalog.' }}</p>
     </div>
     <a class="btn btn-outline-secondary" href="/?page_name=products"><i class="bi bi-arrow-left"></i>Back to products</a>
 </div>
@@ -39,13 +39,13 @@
 
                 <div class="col-md-6">
                     <div class="d-flex justify-content-between align-items-center">
-                        <label class="form-label">Product Type *</label>
+                    <label class="form-label">Category</label>
                         <button type="button" class="btn btn-link btn-sm p-0 mb-1 text-decoration-none" data-bs-toggle="modal" data-bs-target="#quickProductTypeModal">
                             + Add type
                         </button>
                     </div>
-                    <select class="form-select @error('product_type_id') is-invalid @enderror" name="product_type_id" id="productTypeSelect" required>
-                        <option value="">Select product type</option>
+                    <select class="form-select @error('product_type_id') is-invalid @enderror" name="product_type_id" id="productTypeSelect">
+                        <option value="">No category</option>
                         @foreach($productTypes as $pt)
                             <option value="{{ $pt->id }}" @selected(old('product_type_id', $record->product_type_id ?? '') == $pt->id)>
                                 {{ $pt->name }}
@@ -57,43 +57,11 @@
 
                 <div class="col-md-6">
                     <label class="form-label">Status *</label>
-                    <select class="form-select @error('status') is-invalid @enderror" name="status" required>
-                        <option value="active" @selected(old('status', $record->status ?? 'active') === 'active')>Active</option>
-                        <option value="inactive" @selected(old('status', $record->status ?? 'active') === 'inactive')>Inactive</option>
+                    <select class="form-select @error('active') is-invalid @enderror" name="active" required>
+                        <option value="1" @selected(old('active', $record->active ?? true))>Active</option>
+                        <option value="0" @selected(!old('active', $record->active ?? true))>Inactive</option>
                     </select>
-                    @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label">Paper Grade</label>
-                    <input class="form-control @error('paper_grade') is-invalid @enderror"
-                           name="paper_grade"
-                           list="paperGradesList"
-                           value="{{ old('paper_grade', $record->paper_grade ?? '') }}"
-                           maxlength="120"
-                           placeholder="e.g. 80 GSM, 100 GSM">
-                    <datalist id="paperGradesList">
-                        @foreach($paperGrades as $grade)
-                            <option value="{{ $grade }}">
-                        @endforeach
-                    </datalist>
-                    @error('paper_grade')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-
-                <div class="col-md-6">
-                    <label class="form-label">Paper Type</label>
-                    <input class="form-control @error('paper_type') is-invalid @enderror"
-                           name="paper_type"
-                           list="paperTypesList"
-                           value="{{ old('paper_type', $record->paper_type ?? '') }}"
-                           maxlength="120"
-                           placeholder="e.g. Kraft, Art Paper, Duplex">
-                    <datalist id="paperTypesList">
-                        @foreach($paperTypes as $pType)
-                            <option value="{{ $pType }}">
-                        @endforeach
-                    </datalist>
-                    @error('paper_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    @error('active')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="col-12">

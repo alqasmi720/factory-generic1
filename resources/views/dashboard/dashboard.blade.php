@@ -11,13 +11,13 @@
 </section>
 
 @php($dashboardKpis=[
-    ['Orders today',$todayOrders,'Customer orders placed today','bi-receipt','soft-grad-emerald','Today','Units ordered: '.$todayUnitsOrdered,'Scheduled deliveries: '.$scheduledDeliveries,'/?page_name=orders&from='.today()->toDateString().'&to='.today()->toDateString()],
+    ['Orders today',$todayOrders,'Customer orders placed today','bi-receipt','soft-grad-emerald','Today','Units ordered: '.$todayUnitsOrdered,'Open the orders list for details','/?page_name=orders&from='.today()->toDateString().'&to='.today()->toDateString()],
     ['Active Orders',$activeOrders,'Orders in the production workflow','bi-box-seam','soft-grad-info','Live','Pending: '.$pendingOrders,'In production: '.$inProductionOrders,'/?page_name=orders&active=1'],
     ['Ready for Delivery',$ready,'Orders ready to dispatch','bi-check2-circle','soft-grad-amber','Ready',$ready.' awaiting delivery','Open orders list','/?page_name=orders&status='.urlencode('Ready for Delivery')],
-    ['Customer Balances','PKR '.number_format($receivable,0),'Outstanding customer receivables','bi-wallet2','soft-grad-indigo','Current','Non-cancelled order ledger','Open balance report','/?page_name=reports#customer-balances'],
-    ['Supplier Balances','PKR '.number_format($payable,0),'Outstanding supplier payables','bi-cash-stack','soft-grad-dark','Current','Open purchase ledger','Open balance report','/?page_name=reports#supplier-balances'],
-    ['Received Today','PKR '.number_format($receivedToday,0),'Customer payments recorded today','bi-arrow-down-left','soft-grad-emerald','Today',$todayCustomerPaymentCount.' customer payments','Supplier paid: PKR '.number_format($paidToday,0),'/?page_name=transactions&from='.today()->toDateString().'&to='.today()->toDateString()],
-    ['Expenses today','PKR '.number_format($todayExpenses,0),'Expenses recorded today','bi-wallet2','soft-grad-amber','Today',$todayExpenseCount.' expense entries','Recorded for today','/?page_name=expenses&period=daily'],
+    ['Customer Balances',$currencyCode.' '.number_format($receivable,0),'Outstanding customer receivables','bi-wallet2','soft-grad-indigo','Current','Non-cancelled order ledger','Open balance report','/?page_name=reports#customer-balances'],
+    ['Supplier Balances',$currencyCode.' '.number_format($payable,0),'Outstanding supplier payables','bi-cash-stack','soft-grad-dark','Current','Open purchase ledger','Open balance report','/?page_name=reports#supplier-balances'],
+    ['Received Today',$currencyCode.' '.number_format($receivedToday,0),'Customer payments recorded today','bi-arrow-down-left','soft-grad-emerald','Today',$todayCustomerPaymentCount.' customer payments','Supplier paid: '.$currencyCode.' '.number_format($paidToday,0),'/?page_name=transactions&from='.today()->toDateString().'&to='.today()->toDateString()],
+    ['Expenses today',$currencyCode.' '.number_format($todayExpenses,0),'Expenses recorded today','bi-wallet2','soft-grad-amber','Today',$todayExpenseCount.' expense entries','Recorded for today','/?page_name=expenses&period=daily'],
     ['Employees Present',$presentEmployees,'Employees marked present today','bi-person-check','soft-grad-info','Today','Checked in: '.$checkedInEmployees,'Attendance recorded','/?page_name=employees'],
 ])
 
@@ -65,9 +65,9 @@
                     <span class="invoice-info">
                         <strong>{{$invoice->party_name}}</strong>
                         <small>{{$invoice->number}} · Order · {{\Carbon\Carbon::parse($invoice->ordered_at)->format('d M Y')}}</small>
-                        <span class="invoice-paid">Paid PKR {{number_format($paid,0)}} <i class="dot dot-amber"></i> Remaining PKR {{number_format(max(0,(float)$invoice->total-$paid),0)}}</span>
+                        <span class="invoice-paid">Paid {{ $currencyCode }} {{number_format($paid,0)}} <i class="dot dot-amber"></i> Remaining {{ $currencyCode }} {{number_format(max(0,(float)$invoice->total-$paid),0)}}</span>
                     </span>
-                    <span class="invoice-total"><span class="status Pending">Pending</span><strong>PKR {{number_format($invoice->total,0)}}</strong></span>
+                    <span class="invoice-total"><span class="status Pending">Pending</span><strong>{{ $currencyCode }} {{number_format($invoice->total,0)}}</strong></span>
                 </a>
             @endforeach
             @foreach($pendingPurchaseInvoices as $invoice)
@@ -77,9 +77,9 @@
                     <span class="invoice-info">
                         <strong>{{$invoice->party_name}}</strong>
                         <small>{{$invoice->number}} · Supplier purchase · {{\Carbon\Carbon::parse($invoice->purchased_at)->format('d M Y')}}</small>
-                        <span class="invoice-paid">Paid PKR {{number_format($paid,0)}} <i class="dot dot-amber"></i> Remaining PKR {{number_format(max(0,(float)$invoice->total-$paid),0)}}</span>
+                        <span class="invoice-paid">Paid {{ $currencyCode }} {{number_format($paid,0)}} <i class="dot dot-amber"></i> Remaining {{ $currencyCode }} {{number_format(max(0,(float)$invoice->total-$paid),0)}}</span>
                     </span>
-                    <span class="invoice-total"><span class="status Pending">Pending</span><strong>PKR {{number_format($invoice->total,0)}}</strong></span>
+                    <span class="invoice-total"><span class="status Pending">Pending</span><strong>{{ $currencyCode }} {{number_format($invoice->total,0)}}</strong></span>
                 </div>
             @endforeach
             @if(!$pendingOrderInvoices->count() && !$pendingPurchaseInvoices->count())
@@ -130,13 +130,13 @@
             @foreach($orderValueChart as $bar)
                 @php($barHeight=max(5,((float)$bar['value']/$chartMax)*100))
                 <div class="bar-column">
-                    <div class="bar-track"><span class="bar-fill" style="height:{{$barHeight}}%" title="PKR {{number_format($bar['value'],0)}}"></span></div>
+                    <div class="bar-track"><span class="bar-fill" style="height:{{$barHeight}}%" title="{{ $currencyCode }} {{number_format($bar['value'],0)}}"></span></div>
                     <span class="bar-label">{{$bar['label']}}</span>
                 </div>
             @endforeach
         </div>
         <div class="chart-footnote">
-            <span><i class="dot dot-green"></i>Order value (PKR)</span>
+            <span><i class="dot dot-green"></i>Order value ({{ $currencyCode }})</span>
             <a href="/?page_name=orders">Open orders <i class="bi bi-arrow-up-right"></i></a>
         </div>
     </section>
@@ -183,7 +183,7 @@
                         <td><a href="/?page_name=order&id={{$row->id}}">{{$row->number}}</a></td>
                         <td>{{$row->customer}}</td>
                         <td>{{\Carbon\Carbon::parse($row->ordered_at)->format('d M Y')}}</td>
-                        <td>PKR {{number_format($row->total,2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format($row->total,2)}}</td>
                         <td><span class="status {{Str::slug($row->status)}}">{{$row->status}}</span></td>
                     </tr>
                 @empty

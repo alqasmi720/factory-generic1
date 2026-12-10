@@ -58,9 +58,9 @@
                         </td>
                         <td class="text-secondary">{{$r->phone?:'—'}}</td>
                         <td>{{ $count }}</td>
-                        <td>PKR {{number_format((float)$total,2)}}</td>
-                        <td>PKR {{number_format((float)$paid,2)}}</td>
-                        <td class="balance">PKR {{number_format((float)$bal,2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format((float)$total,2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format((float)$paid,2)}}</td>
+                        <td class="balance">{{ $currencyCode }} {{number_format((float)$bal,2)}}</td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-light" href="/?page_name={{$isCustomer?'customer':'supplier'}}&id={{$r->id}}">View</a>
                         </td>

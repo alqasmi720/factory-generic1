@@ -53,7 +53,7 @@ class ReportData
         return DB::table('order_items as i')->join('orders as o', 'o.id', '=', 'i.order_id')
             ->where('o.customer_id', $filters['customer_id'])->whereNotIn('o.status', ['Cancelled'])->whereBetween('o.ordered_at', [$start, $end])
             ->orderBy('o.ordered_at')->orderBy('o.id')->orderBy('i.id')
-            ->select(['o.number as order_number', 'o.ordered_at', 'i.product_name', 'i.product_type', 'i.paper_type', 'i.paper_grade', 'i.length', 'i.width', 'i.height', 'i.unit', 'i.nali', 'i.kat', 'i.notes', 'i.quantity', 'i.unit_price', 'i.line_total']);
+            ->select(['o.number as order_number', 'o.ordered_at', 'i.description', 'i.custom_fields', 'i.quantity', 'i.unit_price', 'i.line_total']);
     }
 
     public function supplierRowsExportQuery(array $filters)
@@ -196,7 +196,7 @@ class ReportData
         $itemsByOrder = collect();
         if (!empty($filters['show_items']) && $orderIds->isNotEmpty()) {
             $itemsByOrder = DB::table('order_items')->whereIn('order_id', $orderIds)->orderBy('id')
-                ->get(['order_id', 'product_name', 'product_type', 'length', 'width', 'height', 'unit', 'quantity', 'unit_price', 'line_total', 'nali', 'kat', 'paper_grade', 'paper_type', 'notes'])
+                ->get(['order_id', 'description', 'custom_fields', 'quantity', 'unit_price', 'line_total'])
                 ->groupBy('order_id');
         }
         $statement = [

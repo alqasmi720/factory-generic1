@@ -3,10 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
-use Throwable;
+use App\Services\CompanySettings;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,32 +21,25 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $timezone = config('app.timezone', 'Asia/Karachi');
-        $companyName = config('app.name', 'FactoryOS');
-        $companyAddress = null;
-
-        try {
-            if (Schema::hasTable('business_settings')) {
-                $settings = DB::table('business_settings')
-                    ->whereIn('key', ['timezone', 'factory_name', 'factory_address'])
-                    ->pluck('value', 'key');
-
-                $configuredTimezone = $settings->get('timezone');
-                if ($configuredTimezone && in_array($configuredTimezone, timezone_identifiers_list(), true)) {
-                    $timezone = $configuredTimezone;
-                }
-
-                $companyName = $settings->get('factory_name') ?: $companyName;
-                $companyAddress = $settings->get('factory_address');
-            }
-        } catch (Throwable) {
-            // Keep application defaults available during setup and migrations.
+        $settings = app(CompanySettings::class)->all();
+        $timezone = $settings['timezone'] ?? config('app.timezone', 'UTC');
+        if (!in_array($timezone, timezone_identifiers_list(), true)) {
+            $timezone = 'UTC';
         }
+        $companyName = $settings['company_name'] ?: 'Generic Business';
 
         config(['app.timezone' => $timezone, 'app.name' => $companyName]);
         date_default_timezone_set($timezone);
 
         View::share('companyName', $companyName);
-        View::share('companyAddress', $companyAddress);
+        View::share('companyAddress', $settings['address']);
+        View::share('companyTagline', $settings['tagline']);
+        View::share('companyPhone', $settings['phone_numbers']);
+        View::share('companyEmail', $settings['email']);
+        View::share('currencySymbol', $settings['currency_symbol']);
+        View::share('currencyCode', $settings['currency_code']);
+        View::share('companyLogoUrl', $settings['logo_url']);
+        View::share('companyFooter', $settings['footer_text']);
+        View::share('customerWording', $settings['customer_wording']);
     }
 }

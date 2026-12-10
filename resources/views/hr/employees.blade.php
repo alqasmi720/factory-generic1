@@ -26,7 +26,7 @@
         <x-soft.kpi label="Present Today" :value="$presentToday" :note="$absentToday . ' absent · ' . $notMarkedToday . ' unmarked'" icon="bi-check2-circle" gradient="info" />
     </div>
     <div class="col-6 col-md-3">
-        <x-soft.kpi label="Current Week Payroll" :value="'PKR ' . number_format($currentWeekPayroll, 0)" :note="'Month: PKR ' . number_format($currentMonthPayroll, 0)" icon="bi-wallet2" gradient="amber" />
+        <x-soft.kpi label="Current Week Payroll" :value="$currencyCode . ' ' . number_format($currentWeekPayroll, 0)" :note="'Month: ' . $currencyCode . ' ' . number_format($currentMonthPayroll, 0)" icon="bi-wallet2" gradient="amber" />
     </div>
 </div>
 
@@ -124,7 +124,7 @@
 
                     <div class="pt-2 mt-2 d-flex justify-content-between align-items-center" style="border-top: 1px solid var(--soft-border)">
                         <span class="small" style="color: var(--soft-muted)">{{ ucfirst($emp->pay_type) }} Pay:</span>
-                        <strong class="tabular-nums" style="font-size: 13px; color: var(--soft-heading)">PKR {{ number_format($emp->pay_amount ?: $emp->weekly_pay, 0) }}</strong>
+                        <strong class="tabular-nums" style="font-size: 13px; color: var(--soft-heading)">{{ $currencyCode }} {{ number_format($emp->pay_amount ?: $emp->weekly_pay, 0) }}</strong>
                     </div>
                 </div>
 
@@ -250,7 +250,7 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="empPayAmount">Pay Amount (PKR) *</label>
+                        <label class="form-label" for="empPayAmount">Pay Amount ({{ $currencyCode }}) *</label>
                         <input type="number" step="0.01" min="0" class="form-control" name="pay_amount" id="empPayAmount" required value="0">
                     </div>
                     <div class="col-md-6">

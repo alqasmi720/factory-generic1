@@ -8,10 +8,10 @@
 
 <div class="row g-3 mb-4">
     <div class="col-md-6">
-        <x-soft.kpi label="Open purchase value" value="PKR {{number_format($purchaseTotal,2)}}" icon="bi-bag" gradient="info" />
+        <x-soft.kpi label="Open purchase value" value="{{ $currencyCode }} {{number_format($purchaseTotal,2)}}" icon="bi-bag" gradient="info" />
     </div>
     <div class="col-md-6">
-        <x-soft.kpi label="Payments recorded" value="PKR {{number_format($supplierPaymentsTotal,2)}}" icon="bi-cash-stack" gradient="emerald" />
+        <x-soft.kpi label="Payments recorded" value="{{ $currencyCode }} {{number_format($supplierPaymentsTotal,2)}}" icon="bi-cash-stack" gradient="emerald" />
     </div>
 </div>
 
@@ -80,9 +80,9 @@
                                 </a>
                             @endif
                         </td>
-                        <td>PKR {{number_format((float)$purchase->total,2)}}</td>
-                        <td>PKR {{number_format((float)$purchasePaid,2)}}</td>
-                        <td class="balance">PKR {{number_format((float)$remaining,2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format((float)$purchase->total,2)}}</td>
+                        <td>{{ $currencyCode }} {{number_format((float)$purchasePaid,2)}}</td>
+                        <td class="balance">{{ $currencyCode }} {{number_format((float)$remaining,2)}}</td>
                         <td class="text-end">
                             <div class="d-inline-flex gap-2">
                                 <a class="btn btn-sm btn-outline-secondary" href="/?page_name=purchase&id={{$purchase->id}}">Details</a>

@@ -30,11 +30,11 @@
                         <input class="form-control" name="description" value="{{old('description')}}" maxlength="180" placeholder="Paper stock, packaging materials, etc." required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Total amount (PKR) *</label>
+                        <label class="form-label">Total amount ({{ $currencyCode }}) *</label>
                         <input class="form-control tabular-nums" type="number" name="total" min=".01" step=".01" value="{{old('total')}}" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Payment made now (PKR)</label>
+                        <label class="form-label">Payment made now ({{ $currencyCode }})</label>
                         <input class="form-control tabular-nums" type="number" name="initial_payment" min="0" step=".01" value="{{old('initial_payment',0)}}">
                         <small class="text-secondary">Cannot exceed the purchase total. Recorded as cash.</small>
                     </div>

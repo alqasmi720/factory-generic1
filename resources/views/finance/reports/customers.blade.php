@@ -210,7 +210,7 @@
                     : collect();
                 $payments = $statement['payments_by_order']->get($order->id, collect());
                 $difference = round((float) $order->total - (float) $items->sum('line_total'), 2);
-                $hasBody = $items->isNotEmpty() || $payments->isNotEmpty() || !empty($order->notes);
+                $hasBody = $items->isNotEmpty() || $payments->isNotEmpty();
             @endphp
 
             <div class="st-order">
@@ -237,27 +237,10 @@
                         <tbody>
                             @foreach($items as $item)
                                 @php
-                                    $size = ($item->length || $item->width || $item->height)
-                                        ? ($item->length ?? '—') . ' × ' . ($item->width ?? '—') . ' × ' . ($item->height ?? '—') . ' ' . $item->unit
-                                        : null;
-                                    $nk = ($item->nali !== null || $item->kat !== null)
-                                        ? 'Nali (نالی): ' . $plain($item->nali) . ' · Kat (کاٹ): ' . $plain($item->kat)
-                                        : null;
-                                    $details = collect([
-                                        $item->product_name ? $item->product_type : null,
-                                        $item->paper_type,
-                                        $item->paper_grade,
-                                        $size,
-                                        $nk,
-                                        $item->notes,
-                                    ])->filter()->implode(' · ');
                                 @endphp
                                 <tr>
                                     <td>
-                                        <strong>{{ $item->product_name ?: $item->product_type }}</strong>
-                                        @if($details !== '')
-                                            <div class="detail">{{ $details }}</div>
-                                        @endif
+                                        <strong>{{ $item->description }}</strong>
                                     </td>
                                     <td class="n">{{ number_format($item->quantity) }}</td>
                                     <td class="n">{{ isset($item->unit_price) ? number_format((float) $item->unit_price, 0) : '—' }}</td>
@@ -270,10 +253,6 @@
                                     <td colspan="3">Other charges / discount</td>
                                     <td class="n">{{ $money($difference) }}</td>
                                 </tr>
-                            @endif
-
-                            @if(!empty($order->notes))
-                                <tr class="note"><td colspan="4">Note: {{ $order->notes }}</td></tr>
                             @endif
 
                             @foreach($payments as $payment)

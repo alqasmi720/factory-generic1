@@ -67,7 +67,7 @@
         <div class="card-head"><div><h2 class="section-title">Overall summary</h2><p class="section-sub">{{ \Carbon\Carbon::parse($reportFilters['from'])->format('d M Y') }} – {{ \Carbon\Carbon::parse($reportFilters['to'])->format('d M Y') }}</p></div></div>
         <div class="table-wrap">
             <table class="table table-bordered align-middle mb-0 report-table">
-                <thead><tr><th>What</th><th>Details</th><th class="text-end">Amount (PKR)</th></tr></thead>
+                <thead><tr><th>What</th><th>Details</th><th class="text-end">Amount ({{ $currencyCode }})</th></tr></thead>
                 <tbody>
                     <tr class="table-light"><th colspan="3">Sales</th></tr>
                     <tr><td>Total sales</td><td>Orders placed during this period.</td><td class="text-end" data-count-value="{{ $summary['sales_owed'] }}" data-count-final="{{ number_format($summary['sales_owed'], 2) }}">{{ number_format($summary['sales_owed'], 2) }}</td></tr>

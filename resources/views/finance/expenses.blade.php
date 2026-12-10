@@ -7,16 +7,16 @@
 
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <x-soft.kpi label="Today" value="PKR {{number_format($dailyExpenseTotal,2)}}" icon="bi-calendar-day" gradient="amber" />
+        <x-soft.kpi label="Today" value="{{ $currencyCode }} {{number_format($dailyExpenseTotal,2)}}" icon="bi-calendar-day" gradient="amber" />
     </div>
     <div class="col-md-3">
-        <x-soft.kpi label="This week" value="PKR {{number_format($weeklyExpenseTotal,2)}}" icon="bi-calendar-week" gradient="info" />
+        <x-soft.kpi label="This week" value="{{ $currencyCode }} {{number_format($weeklyExpenseTotal,2)}}" icon="bi-calendar-week" gradient="info" />
     </div>
     <div class="col-md-3">
-        <x-soft.kpi label="This month" value="PKR {{number_format($monthlyExpenseTotal,2)}}" icon="bi-calendar-month" gradient="indigo" />
+        <x-soft.kpi label="This month" value="{{ $currencyCode }} {{number_format($monthlyExpenseTotal,2)}}" icon="bi-calendar-month" gradient="indigo" />
     </div>
     <div class="col-md-3">
-        <x-soft.kpi label="Selected period" value="PKR {{number_format($expenseTotal,2)}}" note="{{\Carbon\Carbon::parse($expenseStart)->format('d M Y')}} – {{\Carbon\Carbon::parse($expenseEnd)->format('d M Y')}}" icon="bi-wallet2" gradient="dark" />
+        <x-soft.kpi label="Selected period" value="{{ $currencyCode }} {{number_format($expenseTotal,2)}}" note="{{\Carbon\Carbon::parse($expenseStart)->format('d M Y')}} – {{\Carbon\Carbon::parse($expenseEnd)->format('d M Y')}}" icon="bi-wallet2" gradient="dark" />
     </div>
 </div>
 
@@ -41,7 +41,7 @@
                 </datalist>
             </div>
             <div class="col-md-2">
-                <label class="form-label">Amount (PKR) *</label>
+                <label class="form-label">Amount ({{ $currencyCode }}) *</label>
                 <input class="form-control" type="number" min=".01" step=".01" name="amount" required>
             </div>
             <div class="col-md-2">
@@ -98,7 +98,7 @@
                         <td>{{$expense->description}}</td>
                         <td><span class="pill">{{$expense->category}}</span></td>
                         <td class="text-secondary">{{$expense->notes?:'—'}}</td>
-                        <td class="text-end"><strong>PKR {{number_format($expense->amount,2)}}</strong></td>
+                        <td class="text-end"><strong>{{ $currencyCode }} {{number_format($expense->amount,2)}}</strong></td>
                     </tr>
                 @empty
                     <tr>

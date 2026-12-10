@@ -29,13 +29,13 @@
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <x-soft.kpi label="{{$isCustomer?'Total Billed':'Total Purchases'}}" value="PKR {{number_format($total,2)}}" icon="bi-receipt" gradient="info" />
+        <x-soft.kpi label="{{$isCustomer?'Total Billed':'Total Purchases'}}" value="{{ $currencyCode }} {{number_format($total,2)}}" icon="bi-receipt" gradient="info" />
     </div>
     <div class="col-md-4">
-        <x-soft.kpi label="Total Paid" value="PKR {{number_format($paid,2)}}" icon="bi-check2-circle" gradient="emerald" />
+        <x-soft.kpi label="Total Paid" value="{{ $currencyCode }} {{number_format($paid,2)}}" icon="bi-check2-circle" gradient="emerald" />
     </div>
     <div class="col-md-4">
-        <x-soft.kpi label="{{$isCustomer?'Outstanding Balance':'Outstanding Payable'}}" value="PKR {{number_format((float)$outstanding,2)}}" icon="bi-wallet2" gradient="amber" />
+        <x-soft.kpi label="{{$isCustomer?'Outstanding Balance':'Outstanding Payable'}}" value="{{ $currencyCode }} {{number_format((float)$outstanding,2)}}" icon="bi-wallet2" gradient="amber" />
     </div>
 </div>
 
@@ -73,8 +73,8 @@
                                     @if($isCustomer)<span class="status {{Str::slug($r->status)}}">{{$r->status}}</span>
                                     @else{{$r->description}}@endif
                                 </td>
-                                <td>PKR {{number_format((float)$r->total,2)}}</td>
-                                <td class="balance">PKR {{number_format((float)$docBal,2)}}</td>
+                                <td>{{ $currencyCode }} {{number_format((float)$r->total,2)}}</td>
+                                <td class="balance">{{ $currencyCode }} {{number_format((float)$docBal,2)}}</td>
                             </tr>
                         @empty
                             <tr>
@@ -105,7 +105,7 @@
                             <small class="text-secondary d-block">{{$p->method}} · {{$isCustomer?($p->order_number?:'Unallocated') : ($p->purchase_number?:'Unallocated')}} · {{$p->reference?:'No reference'}}</small>
                             <a class="d-inline-block small mt-1" href="/documents/payments/{{$isCustomer?'customer':'supplier'}}/{{$p->id}}/receipt" target="_blank">Receipt {{$p->number}}</a>
                         </span>
-                        <strong class="tabular-nums text-nowrap">PKR {{number_format($p->allocated_amount??$p->amount,2)}}</strong>
+                        <strong class="tabular-nums text-nowrap">{{ $currencyCode }} {{number_format($p->allocated_amount??$p->amount,2)}}</strong>
                     </div>
                 @empty
                     <x-soft.empty icon="bi-credit-card" title="No payments recorded" message="Payments on this account will appear here." />
@@ -126,20 +126,20 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="notice mb-3">Outstanding payable: <strong class="tabular-nums">PKR {{number_format((float)$outstanding,2)}}</strong></div>
+                    <div class="notice mb-3">Outstanding payable: <strong class="tabular-nums">{{ $currencyCode }} {{number_format((float)$outstanding,2)}}</strong></div>
                     <div class="mb-3">
                         <label class="form-label">Purchase (optional allocation)</label>
                         <select class="form-select" name="purchase_id">
                             <option value="">Unallocated payment</option>
                             @foreach($purchases as $purchase)
                                 @if($purchase->status==='Open')
-                                    <option value="{{$purchase->id}}">{{$purchase->number}} · PKR {{number_format($purchase->total,2)}}</option>
+                                    <option value="{{$purchase->id}}">{{$purchase->number}} · {{ $currencyCode }} {{number_format($purchase->total,2)}}</option>
                                 @endif
                             @endforeach
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Amount (PKR)</label>
+                        <label class="form-label">Amount ({{ $currencyCode }})</label>
                         <input class="form-control" type="number" min=".01" step=".01" name="amount" required>
                     </div>
                     <div class="mb-3">
@@ -190,7 +190,7 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Amount (PKR)</label>
+                        <label class="form-label">Amount ({{ $currencyCode }})</label>
                         <input class="form-control" name="amount" type="number" min=".01" step=".01" required>
                     </div>
                     <div class="mb-3">
