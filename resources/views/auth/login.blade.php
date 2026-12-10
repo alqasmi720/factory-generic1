@@ -15,7 +15,7 @@
             min-height: 100vh;
             display: grid;
             place-items: center;
-            font: 14px/1.55 "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font: 14px/1.55 "Plus Jakarta Sans", "Inter", "Noto Nastaliq Urdu", "Noto Naskh Arabic", Tahoma, "Segoe UI", Arial, sans-serif;
             padding: 20px;
         }
         .login {
