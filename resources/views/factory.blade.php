@@ -251,6 +251,49 @@
 <script src="{{ parse_url(asset('vendor/bootstrap/js/bootstrap.bundle.min.js'), PHP_URL_PATH) }}"></script>
 <script src="{{ parse_url(asset('js/animations.js'), PHP_URL_PATH) }}"></script>
 <script>
+    (() => {
+        const portalModal = (modal) => {
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        };
+
+        const portalAllModals = () => {
+            document.querySelectorAll('.modal').forEach(portalModal);
+        };
+
+        portalAllModals();
+        document.addEventListener('DOMContentLoaded', () => {
+            portalAllModals();
+
+            document.querySelectorAll('.modal').forEach((modal) => {
+                const hasServerErrors = modal.querySelector('.is-invalid, .invalid-feedback, .alert-danger');
+                if (hasServerErrors && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modal).show();
+                }
+            });
+        });
+
+        document.addEventListener('show.bs.modal', (event) => portalModal(event.target));
+        document.addEventListener('shown.bs.modal', (event) => {
+            portalModal(event.target);
+            const focusTarget = event.target.querySelector('[autofocus], input:not([type="hidden"]), textarea, select');
+            focusTarget?.focus();
+        });
+
+        if (window.MutationObserver) {
+            new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    mutation.addedNodes.forEach((node) => {
+                        if (!(node instanceof Element)) return;
+                        if (node.matches('.modal')) portalModal(node);
+                        node.querySelectorAll('.modal').forEach(portalModal);
+                    });
+                });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+    })();
+
     document.querySelectorAll('.app-toast').forEach((toast) => bootstrap.Toast.getOrCreateInstance(toast).show());
 </script>
 <script>(()=>{const rows=document.getElementById('allocationRows');if(!rows)return;const tpl=document.getElementById('allocationTemplate');const add=()=>{const row=tpl.content.firstElementChild.cloneNode(true);const n=rows.children.length;row.querySelectorAll('[data-name]').forEach(el=>el.name=`allocations[${n}][${el.dataset.name}]`);row.querySelector('.remove-allocation').addEventListener('click',()=>row.remove());rows.appendChild(row)};document.getElementById('addAllocation').addEventListener('click',add);add()})();</script>

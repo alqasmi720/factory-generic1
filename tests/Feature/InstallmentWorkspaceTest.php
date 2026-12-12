@@ -66,22 +66,17 @@ class InstallmentWorkspaceTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseCount('installment_reschedule_history', 1);
 
-        $paymentId = DB::table('customer_payments')->insertGetId([
-            'customer_id' => $customerId,
+        $this->post('/payments/customer', [
+            'party_id' => $customerId,
             'order_id' => $order->id,
-            'paid_at' => now(),
             'amount' => '11.00',
             'method' => 'Cash',
-            'number' => 'CR-TEST',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        DB::table('customer_payment_allocations')->insert([
-            'customer_payment_id' => $paymentId,
+            'paid_at' => '2027-02-28 12:00:00',
+            '_payment_form' => '1',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('customer_payment_allocations', [
             'order_id' => $order->id,
             'amount' => '11.00',
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $this->post('/installments/orders/'.$order->id.'/reschedule', [

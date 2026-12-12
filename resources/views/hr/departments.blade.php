@@ -136,7 +136,7 @@ function openEditDeptModal(dept) {
     document.getElementById('deptModalName').value = dept.name || '';
     document.getElementById('deptModalDesc').value = dept.description || '';
     document.getElementById('deptModalSubmit').textContent = 'Update Department';
-    const modal = new bootstrap.Modal(document.getElementById('departmentModal'));
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('departmentModal'));
     modal.show();
 }
 </script>

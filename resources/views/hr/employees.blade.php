@@ -311,7 +311,7 @@ function openEditEmployeeModal(emp) {
     document.getElementById('empStatus').value = emp.status || 'active';
     document.getElementById('empNotes').value = emp.notes || '';
     document.getElementById('empModalSubmit').textContent = 'Update Employee';
-    const modal = new bootstrap.Modal(document.getElementById('employeeModal'));
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('employeeModal'));
     modal.show();
 }
 </script>

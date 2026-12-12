@@ -22,6 +22,7 @@
         .header { display:flex; justify-content:space-between; gap:20px; border-bottom:2px solid #1f2937; padding-bottom:12px; }
         .company { font-size:20px; font-weight:800; }
         .muted { color:#6b7280; }
+        .tagline { color:#657080; font-size:11px; }
         h1 { margin:0; font-size:22px; }
         .filters { margin:12px 0 18px; padding:10px 12px; background:#f6f7f9; border-radius:6px; }
         table { width:100%; border-collapse:collapse; margin:10px 0 16px; }
@@ -42,7 +43,10 @@
             <div>
                 @if(!empty($companyLogoUrl))<img src="{{ $companyLogoUrl }}" alt="" style="max-height:60px;max-width:160px;display:block;margin-bottom:8px">@endif
                 <div class="company">{{ $companyName }}</div>
+                @if(!empty($companyTagline))<div class="tagline">{{ $companyTagline }}</div>@endif
                 @if(!empty($factoryAddress))<div class="muted">{{ $factoryAddress }}</div>@endif
+                @if(!empty($factoryPhone))<div class="muted">{{ $factoryPhone }}</div>@endif
+                @if(!empty($companyEmail))<div class="muted">{{ $companyEmail }}</div>@endif
             </div>
             <div style="text-align:right"><h1>{{ $title }}</h1><div class="muted">{{ $fromLabel }} to {{ $toLabel }}</div></div>
         </header>
@@ -141,7 +145,7 @@
         @endif
 
         <p class="hint">All amounts are in {{ $currencyCode }}.</p>
-        <footer class="footer"><div>{{ $factoryAddress ?? $companyName }}</div><div>Computer generated report · Page</div></footer>
+        <footer class="footer"><div>{{ $companyFooter ?: ($factoryAddress ?? $companyName) }}</div><div>{{ $companyName }}</div></footer>
     </main>
 </body>
 </html>

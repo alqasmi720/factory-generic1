@@ -169,7 +169,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="purchaseEditModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false" style="z-index: 2000;">
+<div class="modal fade" id="purchaseEditModal" tabindex="-1" aria-hidden="true" data-modal-key="purchase-edit">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form method="post" action="{{ route('purchases.update', $record->id) }}" enctype="multipart/form-data">
@@ -234,7 +234,7 @@
 </div>
 
 @if($supplier && $record->status === 'Open' && (float) $purchaseBalance > 0)
-    <div class="modal fade" id="purchasePaymentModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false" style="z-index: 2000;">
+    <div class="modal fade" id="purchasePaymentModal" tabindex="-1" aria-hidden="true" data-modal-key="purchase-payment">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="post" action="/supplier-payments">

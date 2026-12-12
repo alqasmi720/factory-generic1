@@ -51,7 +51,10 @@
             <div>
                 @if($companyLogoUrl)<img src="{{ $companyLogoUrl }}" alt="" style="max-height:60px;max-width:160px;object-fit:contain;display:block;margin-bottom:8px">@endif
                 <div class="company">{{ $companyName }}</div>
+                @if($companyTagline)<div class="tagline">{{ $companyTagline }}</div>@endif
                 @if($companyAddress)<div class="muted">{{ $companyAddress }}</div>@endif
+                @if($companyPhone)<div class="muted">{{ $companyPhone }}</div>@endif
+                @if($companyEmail)<div class="muted">{{ $companyEmail }}</div>@endif
             </div>
             <div style="text-align:right">
                 <h1>Purchase record</h1>

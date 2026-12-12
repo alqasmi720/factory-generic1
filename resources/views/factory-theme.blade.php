@@ -314,8 +314,21 @@ a.soft-kpi:hover { transform: translateY(-2px); box-shadow: 0 24px 32px 0 rgba(0
 .app-toast-success { background: #4CAF50; }
 .app-toast-warning { background: #FF9800; }
 .app-toast-error { background: #E51C23; }
+.modal,
+.modal-dialog,
+.modal-content,
+.modal-content * {
+    pointer-events: auto;
+}
+.modal {
+    z-index: 1055;
+}
+.modal-dialog {
+    z-index: 1056;
+}
 .modal-content { border: 0; border-radius: 18px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2); }
 .modal-header, .modal-footer { border-color: #F1F3F5; padding: 18px 24px; }
+.modal-backdrop { z-index: 1040; }
 .page-link { font-size: 12.5px; font-weight: 600; color: var(--soft-ink); border-radius: 8px !important; margin: 0 2px; border: 1px solid #E9ECEF; }
 .page-item.active .page-link { background: var(--soft-grad-indigo); border-color: transparent; color: #fff; }
 

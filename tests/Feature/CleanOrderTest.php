@@ -132,6 +132,39 @@ class CleanOrderTest extends TestCase
         self::assertSame(0, bccomp('37.50', (string) $item->line_total, 2));
     }
 
+    public function test_creating_an_inline_customer_also_saves_the_order(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'Administrator / Owner']));
+
+        $this->post('/orders', [
+            'new_customer' => [
+                'name' => 'New Walk-in Customer',
+                'business_name' => 'Walk-in Ltd',
+                'phone' => '03001234567',
+                'address' => 'Main Market',
+            ],
+            'ordered_at' => '2026-12-11',
+            'items' => [
+                ['description' => 'General service', 'quantity' => 2, 'unit_price' => '25.00'],
+            ],
+        ])->assertRedirect();
+
+        $customer = DB::table('customers')->where('name', 'New Walk-in Customer')->first();
+        self::assertNotNull($customer);
+        self::assertSame('Walk-in Ltd', $customer->business_name);
+        self::assertSame('03001234567', $customer->phone);
+        self::assertSame('Main Market', $customer->address);
+
+        $order = DB::table('orders')->first();
+        self::assertSame((int) $customer->id, (int) $order->customer_id);
+        self::assertSame(0, bccomp('50.00', (string) $order->total, 2));
+
+        $this->get('/?page_name=order&id=' . $order->id)
+            ->assertOk()
+            ->assertSee('New Walk-in Customer')
+            ->assertSee('General service');
+    }
+
     public function test_configurable_item_fields_do_not_change_order_total(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'Administrator / Owner']));

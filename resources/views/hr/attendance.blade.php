@@ -313,7 +313,7 @@
         document.getElementById('modalCheckIn').value = data.checkIn;
         document.getElementById('modalCheckOut').value = data.checkOut;
         document.getElementById('modalNotes').value = data.notes;
-        const modal = new bootstrap.Modal(document.getElementById('customTimeModal'));
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('customTimeModal'));
         modal.show();
     }
     </script>

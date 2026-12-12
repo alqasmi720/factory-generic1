@@ -3,9 +3,12 @@
 @section('content')
 <header class="top">
     <div>
-        <div class="brand">{{ $factoryName }}</div>
-        <div class="muted">{{ $factoryAddress }}</div>
-        <div class="muted">{{ $factoryPhone }}</div>
+        @if($companyLogoUrl)<img src="{{ $companyLogoUrl }}" alt="" style="max-height:60px;max-width:160px;object-fit:contain;display:block;margin-bottom:8px">@endif
+        <div class="brand">{{ $factoryName ?: $companyName }}</div>
+        @if($companyTagline)<div class="tagline">{{ $companyTagline }}</div>@endif
+        @if($factoryAddress)<div class="muted">{{ $factoryAddress }}</div>@elseif($companyAddress)<div class="muted">{{ $companyAddress }}</div>@endif
+        @if($factoryPhone)<div class="muted">{{ $factoryPhone }}</div>@elseif($companyPhone)<div class="muted">{{ $companyPhone }}</div>@endif
+        @if($companyEmail)<div class="muted">{{ $companyEmail }}</div>@endif
     </div>
     <div style="text-align:right">
         <h1 style="margin:0; font-size:24px; color:#2459ba">EMPLOYEE PAYSLIP</h1>
@@ -144,4 +147,5 @@
         <span class="muted" style="font-size:11px">Factory Management / Accounts</span>
     </div>
 </div>
+<footer><span>{{ $companyFooter ?: 'Computer generated payslip' }}</span><span>{{ $factoryName ?: $companyName }}</span></footer>
 @endsection
